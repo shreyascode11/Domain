@@ -115,11 +115,37 @@ export const useProgressStore = create<ProgressState>()(
 export const UNLOCK_ALL_LEVELS = false;
 
 /**
+ * Admin mode (signed in at /admin): every level is open in this browser.
+ * The server decides — this only mirrors GET /api/admin, it isn't persisted.
+ */
+export const useAdminStore = create<{ admin: boolean; checked: boolean; set: (admin: boolean) => void }>((set) => ({
+  admin: false,
+  checked: false,
+  set: (admin) => set({ admin, checked: true }),
+}));
+
+let adminCheck: Promise<boolean> | null = null;
+/** Ask the server once per page load whether this browser is an admin. */
+export function checkAdmin(force = false) {
+  if (!adminCheck || force) {
+    adminCheck = fetch("/api/admin", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { admin: false }))
+      .then((d: { admin?: boolean }) => !!d.admin)
+      .catch(() => false)
+      .then((admin) => {
+        useAdminStore.getState().set(admin);
+        return admin;
+      });
+  }
+  return adminCheck;
+}
+
+/**
  * Levels unlock in order. A level you've already completed always stays
  * open, so progress saved before new chapters were added isn't locked away.
  */
 export function isUnlocked(index: number, progress: Record<string, LevelProgress>) {
-  if (UNLOCK_ALL_LEVELS || index === 0) return true;
+  if (UNLOCK_ALL_LEVELS || useAdminStore.getState().admin || index === 0) return true;
   return !!progress[LEVELS[index].id]?.completed || !!progress[LEVELS[index - 1].id]?.completed;
 }
 

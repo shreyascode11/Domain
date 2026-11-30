@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useRouter } from "next/navigation";
 import { CHAPTERS, LEVELS, levelsIn } from "@/lib/levels";
-import { isUnlocked, useProgressStore } from "@/lib/store";
+import { checkAdmin, isUnlocked, useAdminStore, useProgressStore } from "@/lib/store";
 import { Compass, DomFace } from "./Emblems";
 
 const H = 760;
@@ -113,6 +113,11 @@ type Props = {
 
 export function WorldMap({ currentIndex, onPick }: Props) {
   const progress = useProgressStore((s) => s.levels);
+  // Re-render when admin mode turns on: every lock opens.
+  useAdminStore((s) => s.admin);
+  useEffect(() => {
+    checkAdmin();
+  }, []);
   const [hover, setHover] = useState<number | null>(null);
   const router = useRouter();
   const focus = hover ?? currentIndex ?? null;

@@ -13,7 +13,7 @@ import { IconBolt, IconFlame, IconMap, IconMute, IconSite, IconSound } from "./I
 import { DomFace } from "./Emblems";
 import { SUBJECT_COLOR, SUBJECT_SHORT } from "@/lib/theme";
 import { rankFor, dayKey, isYesterday } from "@/lib/ranks";
-import { useLevelStore, useProgressStore, firstIncompleteIndex, isUnlocked } from "@/lib/store";
+import { useLevelStore, useProgressStore, useAdminStore, checkAdmin, firstIncompleteIndex, isUnlocked } from "@/lib/store";
 import { CHAPTERS, LEVELS, chapterOf, levelsIn } from "@/lib/levels";
 import { STAGE_WIDTH, STAGE_HEIGHT } from "@/lib/constants";
 import { cameraInput, touchInput, LOOK_LIMIT, ZOOM_LIMIT } from "@/lib/input";
@@ -163,7 +163,7 @@ export function PlayClient() {
 
   // Load saved progress, then open the first unfinished level (or ?level=N if unlocked).
   useEffect(() => {
-    Promise.resolve(useProgressStore.persist.rehydrate()).then(() => {
+    Promise.all([useProgressStore.persist.rehydrate(), checkAdmin()]).then(() => {
       const saved = useProgressStore.getState().levels;
       const requested = Number(new URLSearchParams(window.location.search).get("level"));
       const index =
@@ -215,6 +215,8 @@ export function PlayClient() {
   };
 
   const completed = LEVELS.filter((l) => progress[l.id]?.completed).length;
+  const admin = useAdminStore((s) => s.admin);
+
   return (
     <div className="bg-night-map flex h-screen w-full flex-col text-ink-100">
       <header className="relative flex h-16 shrink-0 items-center justify-between gap-4 border-b-2 border-ink-800 bg-ink-900/90 px-4">
@@ -223,6 +225,11 @@ export function PlayClient() {
             <DomFace size={32} />
             <span className="title-inscription hidden text-[22px] leading-none sm:inline">DOMAIN</span>
           </Link>
+          {admin && (
+            <Link href="/admin" className="pill shrink-0 border-2 border-grape-400/50 bg-grape-500/20 text-grape-300" title="Admin mode: every level is unlocked">
+              Admin
+            </Link>
+          )}
           <span
             className="pill hidden min-w-0 border-2 md:inline-flex"
             style={{ color: SUBJECT_COLOR[chapter.subject], borderColor: `${SUBJECT_COLOR[chapter.subject]}55`, background: `${SUBJECT_COLOR[chapter.subject]}1a` }}
