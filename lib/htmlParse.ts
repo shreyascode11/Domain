@@ -178,6 +178,8 @@ export function validateHtml(source: string): { issues: HtmlIssue[] } {
       const at = lt + 1 + name.length + m.index;
       if (attrName.startsWith("on")) {
         push(at, at + m[0].length, `\`${attrName}\` attributes aren't allowed here.`, "Add event listeners in the JS tab with `addEventListener`.");
+      } else if (value !== undefined && /^javascript:/i.test(value.replace(/^["']|["']$/g, "").replace(/[\u0000-\u0020]/g, ""))) {
+        push(at, at + m[0].length, "`javascript:` links aren't allowed here.", "Link to a page or an `#id`; to run code on a click, use `addEventListener` in the JS tab.");
       } else if (value !== undefined && !/^["']/.test(value)) {
         push(at, at + m[0].length, `The value of \`${attrName}\` needs quotes.`, `Write \`${attrName}="${value}"\`.`);
       } else if ((attrName === "class" || attrName === "id") && value === undefined) {

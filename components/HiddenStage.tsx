@@ -5,6 +5,7 @@ import { useLevelStore } from "@/lib/store";
 import { measureDocument, boxesToWorldObjects } from "@/lib/layout";
 import { validateCss, parseCss } from "@/lib/cssParse";
 import { validateHtml } from "@/lib/htmlParse";
+import { sanitizeLevelHtml } from "@/lib/htmlSanitize";
 import { checkJs, prepareStageWindow, resetStageEnv, runInStage } from "@/lib/jsRun";
 import { setStage } from "@/lib/stage";
 import { RENDER_DEBOUNCE_MS, STAGE_WIDTH, STAGE_HEIGHT } from "@/lib/constants";
@@ -137,7 +138,8 @@ export function HiddenStage({ visible, scale = 1 }: { visible: boolean; scale?: 
         win.location.hash = "";
       }
     }
-    doc.body.innerHTML = markup;
+    // Nothing in the HTML file may run script: the stage shares the app's origin.
+    doc.body.innerHTML = sanitizeLevelHtml(markup).html;
     observeBody(doc);
     runJavaScript(code);
   };
