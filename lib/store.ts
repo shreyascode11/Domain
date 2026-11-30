@@ -107,9 +107,36 @@ export const useProgressStore = create<ProgressState>()(
         }
         return state as ProgressState;
       },
+      // Saved data is user-editable: keep only well-formed values, so a
+      // hand-edited or corrupted save can never stop the game from loading.
+      merge: (persisted, current) => ({ ...current, ...sanitizeProgress(persisted) }),
     }
   )
 );
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const KNOWN_LEVEL_IDS = new Set(LEVELS.map((l) => l.id));
+
+/** The saved fields of a progress state, with anything malformed dropped. */
+export function sanitizeProgress(raw: unknown): Pick<ProgressState, "levels" | "seenChapterIntro" | "seenControls" | "xp" | "streak"> {
+  const s = isRecord(raw) ? raw : {};
+  const levels: Record<string, LevelProgress> = {};
+  if (isRecord(s.levels)) {
+    for (const [id, v] of Object.entries(s.levels)) {
+      if (!KNOWN_LEVEL_IDS.has(id) || !isRecord(v)) continue;
+      levels[id] = { completed: v.completed === true, gold: v.gold === true && v.completed === true, assisted: v.assisted === true };
+    }
+  }
+  const seenChapterIntro: Record<number, boolean> = {};
+  if (isRecord(s.seenChapterIntro)) {
+    for (const [k, v] of Object.entries(s.seenChapterIntro)) if (/^\d+$/.test(k) && v === true) seenChapterIntro[Number(k)] = true;
+  }
+  const xp = typeof s.xp === "number" && Number.isFinite(s.xp) ? Math.max(0, Math.floor(s.xp)) : 0;
+  const st = isRecord(s.streak) ? s.streak : {};
+  const count = typeof st.count === "number" && Number.isFinite(st.count) ? Math.max(0, Math.floor(st.count)) : 0;
+  const last = typeof st.last === "string" && /^\d{4}-\d{2}-\d{2}$/.test(st.last) ? st.last : null;
+  return { levels, seenChapterIntro, seenControls: s.seenControls === true, xp, streak: { count: last ? count : 0, last } };
+}
 
 /** Review mode: every level is open. Set back to false to restore in-order unlocking. */
 export const UNLOCK_ALL_LEVELS = false;
