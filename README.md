@@ -8,7 +8,7 @@ A 3D platformer where every level is a real web page. Fix the HTML, CSS or JavaS
 
 ### [▶ Play it now](https://domain-indol-nine.vercel.app)
 
-![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16.4-000000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-r186-000000?logo=threedotjs&logoColor=white)
@@ -30,8 +30,11 @@ A 3D platformer where every level is a real web page. Fix the HTML, CSS or JavaS
 - [Screenshots](#screenshots)
 - [The course](#the-course)
 - [How it works](#how-it-works)
+- [Design](#design)
+- [Security](#security)
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
+- [Admin mode](#admin-mode)
 - [Controls](#controls)
 - [Project structure](#project-structure)
 - [Adding a lesson](#adding-a-lesson)
@@ -51,14 +54,14 @@ As you finish lessons you also build a real website, the **Anthill Bakery**. It 
 - **The real browser is the rules engine.** CSS is never simulated: if the browser renders it, the world matches it.
 - **JavaScript runs for real**, with loop guards, beginner-friendly errors, a console, modules, a pretend server for `fetch`, and sandboxed storage.
 - **A website that grows with you**, shown after every lesson as a before-and-after reveal.
-- **It feels like a game:** dust and confetti, a level-clear celebration, XP, eight builder ranks and a daily streak — and the world tells you the moment your code makes the goal reachable.
+- **It feels like a game:** a cozy night-time arcade look with chunky, pressable buttons, dust and confetti, a "Level clear!" celebration, XP, eight builder ranks and a daily streak — and the world tells you the moment your code makes the goal reachable.
 - **In-world DevTools:** click any block to inspect its element, box, CSS rules and event listeners, or press **F** to see the flat page.
 
 ## Screenshots
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/hero.jpg" alt="The DOMAIN landing page: a blueprint grid, the headline, and a live CSS demo" width="100%"><br><em>The landing page proves the mechanic: change a property, watch the ground move.</em></td>
+<td width="50%"><img src="docs/screenshots/hero.jpg" alt="The DOMAIN landing page: the headline, a Play button, and a live CSS demo" width="100%"><br><em>The landing page proves the mechanic: change a property, watch the ground move.</em></td>
 <td width="50%"><img src="docs/screenshots/site.jpg" alt="The website you build, with a checklist of pieces earned" width="100%"><br><em>The website you build, one piece per lesson.</em></td>
 </tr>
 </table>
@@ -160,6 +163,38 @@ flowchart LR
 - **Storage** is isolated per level and never touches the game's own saved progress.
 - **Errors** are translated into plain language, like “Tried to use `.forEach` on nothing (`null`)”, with a hint about the likely cause.
 
+## Design
+
+The interface is a **cozy arcade at night**: a deep violet-navy sky that frames the bright 3D world, with rounded, chunky pieces that feel like they can be pressed. It borrows what the most-loved learning games do well:
+
+| Colour | Means | Where you see it |
+| --- | --- | --- |
+| 🟢 Green | Go, correct, done | The main action button, passing checks, cleared levels |
+| 🟡 Yellow | XP and rewards | Titles, the XP meter, numbered steps |
+| 🟠 Orange | Heat | The daily streak flame |
+| 🔵 Sky blue | Things you can use or edit | The editable file, info, the Run button |
+| 🟣 Purple | The map and rare things | The world map, admin mode |
+| 🔴 Red | Errors | Code errors, falls |
+
+- **Buttons press down.** Every button sits on a darker lip and sinks into it when clicked, with springy easing.
+- **Each subject is a world with its own colour:** HTML green, CSS sky, Flexbox orange, JavaScript purple, used on the landing page, in the header and on the lesson card.
+- **Type:** Lilita One for game titles, Fredoka for headings and buttons, Nunito for reading, JetBrains Mono for code.
+- **Motion is short and purposeful**, and turned off for anyone who prefers reduced motion.
+
+Theme tokens and shared components live in `app/globals.css`; subject colours in `lib/theme.ts`.
+
+## Security
+
+Learners write and run real code, so the game keeps that code in a fenced yard:
+
+- **HTML can't run script.** `on…` handlers and `javascript:` links are rejected by the validator with a friendly message, and a second, browser-based sanitizer (`lib/htmlSanitize.ts`) strips anything that could run code before markup reaches the page.
+- **Nothing leaves the site.** A Content-Security-Policy, which the level's iframe inherits, blocks requests, images and forms aimed at other sites, so code can't send data anywhere. Frames from other sites are refused too (no clickjacking).
+- **Saved progress is validated** when it loads, so a corrupted or hand-edited save can't stop the game from starting; if anything does crash, a recovery screen offers to try again or reset progress.
+- **The admin login** checks passwords in constant time, signs sessions with HMAC in an `httpOnly`, `SameSite=Strict` cookie, and locks an IP out after repeated wrong guesses.
+- **Dependencies** are kept free of known vulnerabilities (`npm audit`).
+
+The JavaScript tab runs the learner's own code by design, in the same origin as the game (the world is measured from it synchronously). Moving that page to a separate origin is the next step for full isolation.
+
 ## Tech stack
 
 | Layer | Technology | Used for |
@@ -175,7 +210,7 @@ flowchart LR
 | **HTML & CSS checks** | Custom parsers (`htmlParse.ts`, `cssParse.ts`) | Beginner-friendly validation and the lesson rubrics |
 | **State** | [Zustand](https://zustand.docs.pmnd.rs) 5 (`persist` middleware) | Game state and saved progress in `localStorage` |
 | **Styling** | [Tailwind CSS](https://tailwindcss.com) 4 | Interface styling, theme tokens, the landing page |
-| **Fonts** | `next/font` with Google Fonts | Cinzel, Barlow, Barlow Condensed, JetBrains Mono |
+| **Fonts** | `next/font` with Google Fonts | Lilita One, Fredoka, Nunito, JetBrains Mono |
 | **Audio** | Web Audio API | Procedural sound effects, with no audio files |
 | **Textures** | Canvas 2D | Procedurally drawn surface textures, with no image files |
 | **Quality** | ESLint 9 (`eslint-config-next`) | Linting |
@@ -195,7 +230,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000> and choose **Start dreaming**, or go straight to `/play`.
+Open <http://localhost:3000> and choose **Play lesson 1 — free**, or go straight to `/play`.
 
 | Command | What it does |
 | --- | --- |
@@ -204,7 +239,20 @@ Open <http://localhost:3000> and choose **Start dreaming**, or go straight to `/
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
 
-> **Tip for development:** lessons unlock in order. To open them all while working on the game, set `UNLOCK_ALL_LEVELS` to `true` in `lib/store.ts`.
+> **Tip for development:** lessons unlock in order. To open them all, sign in at `/admin` (below), or set `UNLOCK_ALL_LEVELS` to `true` in `lib/store.ts`.
+
+## Admin mode
+
+Signing in at **`/admin`** unlocks every level in that browser, so you can review any lesson without playing through the course. Saved progress isn't changed. Jump straight to a level with `/play?level=57`.
+
+Set two environment variables. Locally, put them in `.env.local` (already ignored by git):
+
+```bash
+ADMIN_PASSWORD=choose-a-long-password
+ADMIN_SECRET=$(openssl rand -hex 32)   # paste the generated value: 32+ random characters
+```
+
+On Vercel, add the same two variables under **Project → Settings → Environment Variables** and redeploy. Without them, `/admin` reports that it isn't set up. Changing `ADMIN_SECRET` signs every admin session out.
 
 ## Controls
 
@@ -229,7 +277,10 @@ Domain/
 │   ├── layout.tsx            Fonts and the root layout
 │   ├── page.tsx              Landing page
 │   ├── play/page.tsx         The game
-│   └── globals.css           Theme tokens and shared styles
+│   ├── admin/page.tsx        Admin sign-in (unlocks every level)
+│   ├── api/admin/route.ts    Admin session API
+│   ├── error.tsx             Recovery screen if anything crashes
+│   └── globals.css           Theme tokens and the design system
 ├── components/
 │   ├── PlayClient.tsx        The game screen: world, panels, shortcuts
 │   ├── HiddenStage.tsx       The iframe page the world is measured from
@@ -242,7 +293,8 @@ Domain/
 │   ├── Overlays.tsx          Intro, debrief, quiz, map, chapter complete
 │   ├── SiteBuild.tsx         "Your website grew", My Site, landing showcase
 │   ├── SitePreview.tsx       The browser-window site preview
-│   ├── TitleScreen.tsx       Landing page (with DreamSky.tsx)
+│   ├── TitleScreen.tsx       Landing page
+│   ├── AdminLogin.tsx        The /admin form
 │   └── WorldMap.tsx          The course map
 ├── lib/
 │   ├── levels.ts             Chapters, plus the HTML, CSS and Flexbox lessons
@@ -252,7 +304,10 @@ Domain/
 │   ├── physics.ts            Platformer controller and reach constants
 │   ├── htmlParse.ts · cssParse.ts   Validation and rubric helpers
 │   ├── site.ts · siteJs.ts   The Anthill Bakery site, one piece per lesson
-│   ├── store.ts              Game state and saved progress
+│   ├── store.ts              Game state, saved progress and admin mode
+│   ├── htmlSanitize.ts       Strips script from learners' HTML
+│   ├── adminSession.ts       Admin password check and signed sessions
+│   ├── theme.ts              Subject colours
 │   └── audio.ts · textures.ts · biomes.ts   Sound, textures, chapter palettes
 └── hooks/                    Keyboard input
 ```
