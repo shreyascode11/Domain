@@ -119,3 +119,25 @@ export const IconTerminal = (p: P) => (
     <path d="m5 7 5 5-5 5M12 17h7" />
   </Svg>
 );
+export const IconStar = (p: P) => (
+  <Svg {...p}>
+    <path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="currentColor" />
+  </Svg>
+);
+export const IconBolt = (p: P) => (
+  <Svg {...p}>
+    <path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor" />
+  </Svg>
+);
+export const IconTrophy = (p: P) => (
+  <Svg {...p}>
+    <path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="currentColor" />
+    <path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6" />
+  </Svg>
+);
+export const IconGem = (p: P) => (
+  <Svg {...p}>
+    <path d="M6 3h12l4 6-10 12L2 9z" fill="currentColor" />
+    <path d="M2 9h20M12 21 8 9l4-6 4 6z" stroke="rgba(0,0,0,0.25)" />
+  </Svg>
+);

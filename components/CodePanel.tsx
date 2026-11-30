@@ -22,19 +22,19 @@ import { IconBook, IconLock, IconPencil, IconPlay, IconReset, IconTerminal } fro
 /** The editor, in the map's palette: gold selectors and tags, teal properties, ember values. */
 const editorTheme = EditorView.theme(
   {
-    "&": { fontSize: "14px", height: "100%", backgroundColor: "#070c18", color: "#dfe6f3" },
+    "&": { fontSize: "14px", height: "100%", backgroundColor: "#0f0e29", color: "#ecebff" },
     ".cm-scroller": { fontFamily: "var(--font-mono)", lineHeight: "1.7" },
-    ".cm-content": { caretColor: "#3fe0c8", padding: "12px 0" },
-    ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#3fe0c8", borderLeftWidth: "2px" },
-    ".cm-gutters": { backgroundColor: "#070c18", color: "#3a4c70", border: "none", borderRight: "1px solid #131d34" },
-    ".cm-activeLineGutter": { backgroundColor: "#0e1629", color: "#e0b85f" },
-    ".cm-activeLine": { backgroundColor: "rgba(224,184,95,0.05)" },
-    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "rgba(63,224,200,0.22) !important" },
-    ".cm-matchingBracket": { backgroundColor: "rgba(224,184,95,0.2)", outline: "1px solid rgba(224,184,95,0.5)" },
-    ".cm-foldPlaceholder": { backgroundColor: "#131d34", border: "none", color: "#e0b85f" },
-    ".cm-tooltip": { backgroundColor: "#0e1629", border: "1px solid rgba(199,154,62,0.45)", color: "#e8edf6" },
+    ".cm-content": { caretColor: "#ffd23f", padding: "12px 0" },
+    ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#ffd23f", borderLeftWidth: "2px" },
+    ".cm-gutters": { backgroundColor: "#0f0e29", color: "#4a4790", border: "none", borderRight: "2px solid #1a1944" },
+    ".cm-activeLineGutter": { backgroundColor: "#1a1944", color: "#ffd23f" },
+    ".cm-activeLine": { backgroundColor: "rgba(255,210,63,0.06)" },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "rgba(63,210,250,0.25) !important" },
+    ".cm-matchingBracket": { backgroundColor: "rgba(255,210,63,0.2)", outline: "1px solid rgba(255,210,63,0.5)" },
+    ".cm-foldPlaceholder": { backgroundColor: "#211f4e", border: "none", color: "#ffd23f" },
+    ".cm-tooltip": { backgroundColor: "#211f4e", border: "2px solid #3d3a7a", borderRadius: "10px", color: "#f3f2ff" },
     ".cm-tooltip-lint": { maxWidth: "380px", fontFamily: "var(--font-sans)", fontSize: "13px" },
-    ".cm-diagnostic-error": { borderLeft: "3px solid #ff6b6b" },
+    ".cm-diagnostic-error": { borderLeft: "3px solid #ff5d73" },
     "&.cm-readonly .cm-content": { opacity: 0.85 },
   },
   { dark: true }
@@ -42,17 +42,17 @@ const editorTheme = EditorView.theme(
 
 const highlight = syntaxHighlighting(
   HighlightStyle.define([
-    { tag: [t.className, t.tagName, t.labelName], color: "#eed08a" },
-    { tag: [t.propertyName, t.attributeName], color: "#7df3e1" },
+    { tag: [t.className, t.tagName, t.labelName], color: "#ffd96b" },
+    { tag: [t.propertyName, t.attributeName], color: "#8be9ff" },
     { tag: [t.number, t.unit], color: "#ffb86b" },
     { tag: [t.keyword, t.atom, t.bool, t.constant(t.name)], color: "#ff9fcf" },
-    { tag: [t.string, t.attributeValue], color: "#a7e39a" },
+    { tag: [t.string, t.attributeValue], color: "#9eef6e" },
     { tag: [t.color], color: "#ff9fb2" },
-    { tag: [t.comment], color: "#6b7ea3", fontStyle: "italic" },
-    { tag: [t.punctuation, t.separator, t.bracket, t.angleBracket], color: "#7c8db0" },
-    { tag: [t.operator, t.derefOperator], color: "#9aabc9" },
+    { tag: [t.comment], color: "#7a77b5", fontStyle: "italic" },
+    { tag: [t.punctuation, t.separator, t.bracket, t.angleBracket], color: "#8a87c4" },
+    { tag: [t.operator, t.derefOperator], color: "#b3b1df" },
     { tag: [t.function(t.variableName), t.function(t.propertyName)], color: "#8fd0ff" },
-    { tag: t.variableName, color: "#dfe6f3" },
+    { tag: t.variableName, color: "#ecebff" },
   ])
 );
 
@@ -99,7 +99,7 @@ function Status({ file }: { file: FileKind }) {
     if (issues.length) {
       const first = issues[0];
       return (
-        <div role="alert" className="border-t border-blood-400/40 bg-[linear-gradient(180deg,rgba(184,56,56,0.18),rgba(10,16,32,0.9))] px-4 py-2.5 text-[13px] leading-snug">
+        <div role="alert" className="border-t-2 border-blood-400/50 bg-blood-600/15 px-4 py-2.5 text-[13.5px] font-semibold leading-snug">
           <button onClick={() => jumpTo("js", first.line)} className="w-full text-left hover:underline">
             <span className="font-mono text-gold-300">Line {first.line}:</span> <Code text={first.message} />
             {first.hint && (
@@ -113,8 +113,8 @@ function Status({ file }: { file: FileKind }) {
     }
     const unsaved = text !== applied;
     return (
-      <div role="status" className="flex items-center gap-2 border-t border-ink-700 bg-ink-900 px-4 py-2.5 text-[13px]">
-        <span aria-hidden className={`h-2 w-2 rotate-45 ${unsaved ? "bg-gold-400" : jsStatus.state === "error" ? "bg-blood-400" : "bg-jade-400"}`} />
+      <div role="status" className="flex items-center gap-2 border-t-2 border-ink-800 bg-ink-900 px-4 py-2.5 text-[13.5px] font-bold">
+        <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${unsaved ? "bg-gold-400" : jsStatus.state === "error" ? "bg-blood-400" : "bg-jade-400"}`} />
         <span className={unsaved ? "text-gold-300" : jsStatus.state === "error" ? "text-blood-400" : "text-jade-400"}>
           {unsaved ? "Changed — press Run to follow the new instructions." : jsStatus.state === "error" ? "Stopped with an error — see the console." : "Ran without errors."}
         </span>
@@ -125,8 +125,8 @@ function Status({ file }: { file: FileKind }) {
   if (issues.length === 0) {
     const pending = text !== applied;
     return (
-      <div role="status" className="flex items-center gap-2 border-t border-ink-700 bg-ink-900 px-4 py-2.5 text-[13px]">
-        <span aria-hidden className={`h-2 w-2 rotate-45 ${pending ? "bg-gold-400" : "bg-jade-400 shadow-[0_0_8px_rgba(91,217,154,0.8)]"}`} />
+      <div role="status" className="flex items-center gap-2 border-t-2 border-ink-800 bg-ink-900 px-4 py-2.5 text-[13.5px] font-bold">
+        <span aria-hidden className={`h-2.5 w-2.5 rounded-full ${pending ? "bg-gold-400" : "bg-jade-400 shadow-[0_0_8px_rgba(126,224,74,0.9)]"}`} />
         <span className={pending ? "text-gold-300" : "text-jade-400"}>{pending ? "Reshaping the world…" : `Valid ${file.toUpperCase()} — the world matches your code.`}</span>
       </div>
     );
@@ -134,7 +134,7 @@ function Status({ file }: { file: FileKind }) {
 
   const first = issues[0];
   return (
-    <div role="alert" className="border-t border-blood-400/40 bg-[linear-gradient(180deg,rgba(184,56,56,0.18),rgba(10,16,32,0.9))] px-4 py-2.5 text-[13px] leading-snug text-ink-100">
+    <div role="alert" className="border-t-2 border-blood-400/50 bg-blood-600/15 px-4 py-2.5 text-[13.5px] font-semibold leading-snug text-ink-100">
       <div className="hud-label mb-1 text-[11px] text-blood-400">Paused on your last working {file.toUpperCase()} — fix this and the world updates</div>
       <button onClick={() => jumpTo(file, first.line)} className="w-full text-left hover:underline">
         <span className="font-mono text-gold-300">Line {first.line}:</span> <Code text={first.message} />
@@ -157,7 +157,7 @@ function ConsolePanel() {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [lines.length]);
   return (
-    <div className="flex h-32 shrink-0 flex-col border-t border-ink-700 bg-ink-950">
+    <div className="flex h-32 shrink-0 flex-col border-t-2 border-ink-800 bg-ink-950">
       <div className="flex items-center justify-between px-4 py-1.5">
         <span className="hud-label flex items-center gap-1.5 text-[11px] text-ink-400">
           <IconTerminal size={13} /> Console
@@ -171,7 +171,7 @@ function ConsolePanel() {
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2 font-mono text-[12.5px]" aria-live="polite">
         {lines.length === 0 && <div className="text-ink-600">console.log output and errors appear here.</div>}
         {lines.map((l, i) => (
-          <div key={i} className={`border-b border-ink-850 py-0.5 ${l.kind === "error" ? "text-blood-400" : l.kind === "warn" ? "text-ember-300" : "text-ink-200"}`}>
+          <div key={i} className={`border-b border-ink-900 py-0.5 ${l.kind === "error" ? "text-blood-400" : l.kind === "warn" ? "text-ember-300" : "text-ink-200"}`}>
             {l.kind === "error" ? "✕ " : "› "}
             {l.text}
           </div>
@@ -235,14 +235,14 @@ function FileEditor({ file }: { file: FileKind }) {
 
   return (
     <>
-      <div className="flex shrink-0 items-center gap-3 border-b border-ink-700 bg-ink-850 px-4 py-2">
+      <div className="flex shrink-0 items-center gap-3 border-b-2 border-ink-800 bg-ink-850 px-4 py-2">
         <span className="font-mono text-[13px] text-ink-200">{FILE_NAME[file]}</span>
         {editable ? (
-          <span className="hud-label flex items-center gap-1 rounded-sm bg-teal-400/15 px-1.5 py-0.5 text-[11px] text-teal-300">
+          <span className="pill bg-teal-400/15 px-2! py-0.5! text-[11.5px] text-teal-300">
             <IconPencil size={12} /> You edit this one
           </span>
         ) : (
-          <span className="hud-label flex items-center gap-1 rounded-sm bg-ink-700/60 px-1.5 py-0.5 text-[11px] text-ink-400">
+          <span className="pill bg-ink-700/60 px-2! py-0.5! text-[11.5px] text-ink-400">
             <IconLock size={12} /> Read only
           </span>
         )}
@@ -253,13 +253,13 @@ function FileEditor({ file }: { file: FileKind }) {
           </button>
         )}
         {editable && file === "js" && (
-          <button onClick={runJs} className="btn btn-teal btn-sm" title="Run (Ctrl/⌘ + Enter)">
+          <button onClick={runJs} className="btn btn-blue btn-sm" title="Run (Ctrl/⌘ + Enter)">
             <IconPlay size={13} /> Run <span className="keycap">⌘↵</span>
           </button>
         )}
       </div>
       {!editable && (
-        <div className="shrink-0 border-b border-ink-700 bg-ink-900 px-4 py-2 text-[13px] text-ink-400">
+        <div className="shrink-0 border-b-2 border-ink-800 bg-ink-900 px-4 py-2 text-[13px] font-semibold text-ink-400">
           Read this to understand the level — it&apos;s part of the page. You change the <span className="text-gold-300">{level.edit.toUpperCase()}</span> in this level.
         </div>
       )}
@@ -289,8 +289,8 @@ export function CodePanel() {
   const tabs: PanelTab[] = level.js !== undefined ? ["learn", "html", "css", "js"] : ["learn", "html", "css"];
 
   return (
-    <div className="flex h-full flex-col bg-ink-900 text-ink-100">
-      <div role="tablist" aria-label="Side panel" className="flex shrink-0 items-end gap-1 border-b border-gold-600/30 bg-linear-to-b from-ink-850 to-ink-900 px-3 pt-2">
+    <div className="flex h-full flex-col overflow-hidden rounded-[20px] border-2 border-ink-700 bg-ink-900 text-ink-100 shadow-[0_6px_0_#0b0a1f]">
+      <div role="tablist" aria-label="Side panel" className="flex shrink-0 items-center gap-1.5 border-b-2 border-ink-800 bg-ink-850 p-2">
         {tabs.map((id) => {
           const active = tab === id;
           const editable = id === level.edit;
@@ -301,14 +301,13 @@ export function CodePanel() {
               role="tab"
               aria-selected={active}
               onClick={() => setTab(id)}
-              className={`hud-label relative flex items-center gap-1.5 px-4 pb-2 pt-1.5 text-[13px] transition-colors [clip-path:polygon(8px_0,calc(100%-8px)_0,100%_100%,0_100%)] ${
-                active ? "bg-ink-800 text-gold-300" : "text-ink-400 hover:text-ink-200"
+              className={`relative flex items-center gap-1.5 rounded-xl px-3.5 py-2 font-display text-[15px] font-semibold transition-all ${
+                active ? "bg-ink-700 text-white shadow-[0_3px_0_#0b0a1f]" : "text-ink-400 hover:bg-ink-800 hover:text-ink-200"
               }`}
             >
               {id === "learn" ? <IconBook size={13} /> : editable ? <IconPencil size={12} className="text-teal-300" /> : <IconLock size={11} className="opacity-60" />}
               {LABEL[id]}
-              {hasIssue && <span className="h-2 w-2 rounded-full bg-blood-400 shadow-[0_0_6px_rgba(255,107,107,0.9)]" aria-label="has errors" />}
-              {active && <span className="absolute inset-x-3 bottom-0 h-0.5 bg-gold-400 shadow-[0_0_8px_rgba(224,184,95,0.8)]" />}
+              {hasIssue && <span className="h-2 w-2 rounded-full bg-blood-400 shadow-[0_0_6px_rgba(255,93,115,0.9)]" aria-label="has errors" />}
             </button>
           );
         })}

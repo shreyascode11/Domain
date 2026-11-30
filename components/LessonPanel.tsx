@@ -11,14 +11,14 @@ const FILE_LABEL = { html: "HTML", css: "CSS", js: "JavaScript" } as const;
 
 function Heading({ n, children }: { n?: number; children: ReactNode }) {
   return (
-    <h3 className="hud-label mb-2.5 flex items-center gap-2 text-[12px] text-gold-400">
+    <h3 className="mb-3 flex items-center gap-2.5 font-display text-[17px] font-semibold text-white">
       {n !== undefined ? (
-        <span className="flex h-5 w-5 items-center justify-center border border-gold-500/60 bg-gold-400/10 font-mono text-[11px] text-gold-300">{n}</span>
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold-400 font-display text-[14px] font-bold text-[#5a3600] shadow-[0_2px_0_#c98a00]">{n}</span>
       ) : (
-        <span className="h-1.5 w-1.5 rotate-45 bg-gold-400" aria-hidden />
+        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-gold-400" aria-hidden />
       )}
       {children}
-      <span className="h-px flex-1 bg-linear-to-r from-gold-600/40 to-transparent" aria-hidden />
+      <span className="h-0.5 flex-1 rounded-full bg-ink-700" aria-hidden />
     </h3>
   );
 }
@@ -39,7 +39,7 @@ export function LessonPanel() {
   const editName = FILE_LABEL[level.edit];
 
   return (
-    <div className="space-y-7 p-5 text-[15px] leading-relaxed text-ink-200">
+    <div className="space-y-7 p-5 text-[15px] font-medium leading-relaxed text-ink-200">
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="hud-label flex flex-wrap items-center gap-x-2 text-[11px] text-ink-400">
@@ -51,8 +51,8 @@ export function LessonPanel() {
               Lesson {level.number} of {inChapter}
             </span>
           </div>
-          <h2 className="title-inscription mt-0.5 text-2xl font-bold">{level.title}</h2>
-          <div className="mt-1 inline-block rounded-sm bg-teal-400/10 px-1.5 font-mono text-[13px] text-teal-300">{level.concept}</div>
+          <h2 className="title-inscription mt-1 text-[28px] leading-tight">{level.title}</h2>
+          <div className="mt-1.5 inline-block rounded-lg bg-teal-400/12 px-2 py-0.5 font-mono text-[13px] font-bold text-teal-300">{level.concept}</div>
         </div>
         {record?.completed && (
           <div className="flex shrink-0 flex-col items-center" title={record.gold ? "Gold seal earned" : "Completed"}>
@@ -63,7 +63,7 @@ export function LessonPanel() {
       </header>
 
       <section className="grid gap-2">
-        <div className="flex gap-3 border-l-2 border-gold-400 bg-linear-to-r from-gold-400/10 to-transparent px-4 py-2.5">
+        <div className="flex gap-3 rounded-2xl border-2 border-gold-400/30 bg-gold-400/8 px-4 py-3">
           <IconBulb size={18} className="mt-0.5 shrink-0 text-gold-300" />
           <div>
             <div className="hud-label text-[11px] text-gold-300">You will learn</div>
@@ -72,7 +72,7 @@ export function LessonPanel() {
             </p>
           </div>
         </div>
-        <div className="border-l-2 border-teal-400 bg-linear-to-r from-teal-400/10 to-transparent px-4 py-2.5">
+        <div className="rounded-2xl border-2 border-teal-400/30 bg-teal-400/8 px-4 py-3">
           <div className="hud-label text-[11px] text-teal-300">Your task</div>
           <p className="text-ink-100">
             <Code text={level.objective} />
@@ -93,8 +93,8 @@ export function LessonPanel() {
 
       <section>
         <Heading n={2}>Study the example</Heading>
-        <div className="overflow-x-auto border border-ink-600 bg-ink-950">
-          <div className="flex items-center justify-between border-b border-ink-700 bg-ink-850 px-3 py-1">
+        <div className="overflow-x-auto rounded-2xl border-2 border-ink-700 bg-ink-950">
+          <div className="flex items-center justify-between border-b-2 border-ink-800 bg-ink-850 px-3 py-1.5">
             <span className="hud-label text-[10.5px] text-ink-400">Example · {FILE_LABEL[level.example.lang]}</span>
           </div>
           <table className="w-full text-left text-[13px]">
@@ -119,8 +119,8 @@ export function LessonPanel() {
             const on = !!checked[id];
             return (
               <li key={id}>
-                <label className={`flex cursor-pointer items-start gap-3 border px-3 py-2 transition-colors ${on ? "border-jade-400/40 bg-jade-600/10 text-ink-400" : "border-ink-700 bg-ink-850/60 hover:border-ink-500"}`}>
-                  <input type="checkbox" checked={on} onChange={() => setChecked((c) => ({ ...c, [id]: !on }))} className="mt-1 accent-jade-400" />
+                <label className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 px-3 py-2.5 transition-colors ${on ? "border-jade-400/50 bg-jade-500/10 text-ink-400" : "border-ink-700 bg-ink-850/60 hover:border-ink-500"}`}>
+                  <input type="checkbox" checked={on} onChange={() => setChecked((c) => ({ ...c, [id]: !on }))} className="mt-1 h-4 w-4 accent-jade-500" />
                   <span className={`text-[14px] ${on ? "line-through decoration-ink-500" : ""}`}>
                     <span className="mr-1.5 font-mono text-[12px] text-gold-400">{i + 1}.</span>
                     <Code text={step} />
@@ -130,14 +130,14 @@ export function LessonPanel() {
             );
           })}
         </ol>
-        <button onClick={() => setTab(level.edit)} className="btn btn-gold mt-3 w-full">
+        <button onClick={() => setTab(level.edit)} className="btn btn-primary mt-3 w-full">
           Open the {editName} and try it <IconArrow size={15} />
         </button>
       </section>
 
       <section>
         <Heading>Quick reference · {level.reference.title}</Heading>
-        <div className="overflow-x-auto border border-ink-600">
+        <div className="overflow-x-auto rounded-2xl border-2 border-ink-700">
           <table className="w-full text-left text-[13px]">
             <thead>
               <tr className="bg-ink-800">
@@ -188,7 +188,7 @@ export function LessonPanel() {
           </button>
         )}
         {confirmReveal && hintRung < 5 && (
-          <div className="mt-3 border border-ember-500/50 bg-ember-700/15 p-3 text-[14px] text-ember-300">
+          <div className="mt-3 rounded-2xl border-2 border-ember-500/50 bg-ember-500/10 p-3.5 text-[14px] text-ember-300">
             The next hint shows the exact code. You can still finish the level, but it won&apos;t earn a gold seal.
             <div className="mt-2 flex gap-2">
               <button
@@ -196,7 +196,7 @@ export function LessonPanel() {
                   revealHint();
                   setConfirmReveal(false);
                 }}
-                className="btn btn-gold btn-sm"
+                className="btn btn-primary btn-sm"
               >
                 Show it
               </button>

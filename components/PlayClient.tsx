@@ -9,7 +9,9 @@ import { CodePanel } from "./CodePanel";
 import { Inspector } from "./Inspector";
 import { IntroOverlay, DebriefOverlay, ChapterCompleteOverlay, LevelMap } from "./Overlays";
 import { SiteOverlay } from "./SiteBuild";
-import { IconFlame, IconMap, IconMute, IconSite, IconSound } from "./Icons";
+import { IconBolt, IconFlame, IconMap, IconMute, IconSite, IconSound } from "./Icons";
+import { DomFace } from "./Emblems";
+import { SUBJECT_COLOR, SUBJECT_SHORT } from "@/lib/theme";
 import { rankFor, dayKey, isYesterday } from "@/lib/ranks";
 import { useLevelStore, useProgressStore, firstIncompleteIndex, isUnlocked } from "@/lib/store";
 import { CHAPTERS, LEVELS, chapterOf, levelsIn } from "@/lib/levels";
@@ -29,16 +31,31 @@ function RankChip() {
   const alive = streak.last !== null && (streak.last === dayKey() || isYesterday(streak.last));
   const days = alive ? streak.count : 0;
   return (
-    <div className="hidden items-center gap-3 lg:flex" title={rank.next ? `${xp} / ${rank.next.xp} XP to ${rank.next.name}` : `${xp} XP`}>
-      <div className="flex w-28 flex-col gap-1">
-        <div className="hud-label truncate text-[10px] text-teal-300">{rank.name}</div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-ink-700">
-          <div className="h-full rounded-full bg-linear-to-r from-teal-500 to-gold-400" style={{ width: `${Math.round(rank.progress * 100)}%` }} />
+    <div className="flex items-center gap-2">
+      <div
+        className="hidden h-10 items-center gap-2.5 rounded-xl border-2 border-ink-700 bg-ink-850 pl-1.5 pr-3 lg:flex"
+        title={rank.next ? `${xp} / ${rank.next.xp} XP to ${rank.next.name}` : `${xp} XP`}
+      >
+        <span className="grid h-7 w-7 place-items-center rounded-lg bg-gold-400 text-[#5a3600] shadow-[0_2px_0_#c98a00]">
+          <IconBolt size={15} />
+        </span>
+        <div className="flex w-28 flex-col gap-1">
+          <div className="flex items-baseline justify-between gap-2 leading-none">
+            <span className="truncate font-display text-[12.5px] font-semibold text-gold-200">{rank.name}</span>
+            <span className="text-[10.5px] font-extrabold text-ink-400">{xp}</span>
+          </div>
+          <div className="meter h-2!">
+            <span className="bg-gold-400" style={{ width: `${Math.max(4, Math.round(rank.progress * 100))}%` }} />
+          </div>
         </div>
       </div>
-      <span className={`flex items-center gap-1 ${days > 0 ? "text-ember-300" : "text-ink-500"}`} aria-label={`${days}-day streak`}>
-        <IconFlame size={15} />
-        <span className="hud-label text-[12px]">{days}</span>
+      <span
+        className={`flex h-10 items-center gap-1 rounded-xl border-2 px-2.5 ${days > 0 ? "border-ember-400/50 bg-ember-400/15 text-ember-300" : "border-ink-700 bg-ink-850 text-ink-500"}`}
+        aria-label={`${days}-day streak`}
+        title={days > 0 ? `${days}-day streak — finish a lesson tomorrow to keep it` : "Finish a lesson to start a streak"}
+      >
+        <IconFlame size={17} />
+        <span className="font-display text-[16px] font-bold">{days}</span>
       </span>
     </div>
   );
@@ -57,7 +74,7 @@ function TouchButton({ label, input, children }: { label: string; input: keyof t
       onPointerCancel={set(false)}
       onPointerLeave={set(false)}
       onContextMenu={(e) => e.preventDefault()}
-      className="panel-soft pointer-events-auto flex h-14 w-14 select-none items-center justify-center text-xl text-gold-200 active:bg-gold-400/20"
+      className="btn btn-ghost pointer-events-auto h-14 w-14 select-none p-0! text-xl"
     >
       {children}
     </button>
@@ -198,46 +215,51 @@ export function PlayClient() {
   };
 
   const completed = LEVELS.filter((l) => progress[l.id]?.completed).length;
-
   return (
     <div className="bg-night-map flex h-screen w-full flex-col text-ink-100">
-      <header className="relative flex h-14 shrink-0 items-center justify-between gap-4 border-b border-gold-600/30 bg-linear-to-b from-ink-850 to-ink-900 px-5">
-        <div className="flex min-w-0 items-center gap-4">
-          <Link href="/" className="title-inscription font-display text-xl font-black tracking-[0.2em]">
-            DOMAIN
+      <header className="relative flex h-16 shrink-0 items-center justify-between gap-4 border-b-2 border-ink-800 bg-ink-900/90 px-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link href="/" className="wiggle-hover flex shrink-0 items-center gap-2" title="Title screen">
+            <DomFace size={32} />
+            <span className="title-inscription hidden text-[22px] leading-none sm:inline">DOMAIN</span>
           </Link>
-          <span className="hud-label hidden truncate text-[11px] text-ink-400 md:inline">
-            Chapter {chapter.number} · {chapter.subject} · {chapter.title}
+          <span
+            className="pill hidden min-w-0 border-2 md:inline-flex"
+            style={{ color: SUBJECT_COLOR[chapter.subject], borderColor: `${SUBJECT_COLOR[chapter.subject]}55`, background: `${SUBJECT_COLOR[chapter.subject]}1a` }}
+          >
+            <span className="shrink-0">World {chapter.number}</span>
+            <span className="truncate font-semibold text-ink-200">{chapter.title}</span>
           </span>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="hidden items-end gap-4 xl:flex" aria-label={`${completed} of ${LEVELS.length} lessons complete`}>
+        <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-1 rounded-xl border-2 border-ink-700 bg-ink-850 px-2 py-1 2xl:flex" aria-label={`${completed} of ${LEVELS.length} lessons complete`}>
             {CHAPTERS.map((c) => {
               const inChapter = levelsIn(c.number);
               const done = inChapter.filter((l) => progress[l.id]?.completed).length;
               const gold = inChapter.filter((l) => progress[l.id]?.gold).length;
               const active = c.number === chapter.number;
+              const color = SUBJECT_COLOR[c.subject];
               return (
-                <div key={c.number} className="flex w-16 flex-col gap-1" title={`${c.subject}: ${done}/${inChapter.length} complete · ${gold} gold`}>
-                  <div className="hud-label flex items-baseline justify-between text-[10px]">
-                    <span className={active ? "text-gold-300" : "text-ink-500"}>{c.subject}</span>
-                    <span className={active ? "text-ink-300" : "text-ink-600"}>
+                <div
+                  key={c.number}
+                  className={`flex w-20 flex-col gap-1 rounded-lg px-1.5 py-1 ${active ? "bg-ink-700/70" : ""}`}
+                  title={`${c.subject}: ${done}/${inChapter.length} complete · ${gold} gold`}
+                >
+                  <div className="flex items-baseline justify-between gap-1 text-[11px] font-extrabold leading-none">
+                    <span style={{ color: active ? color : undefined }} className={active ? "" : "text-ink-500"}>
+                      {SUBJECT_SHORT[c.subject]}
+                    </span>
+                    <span className={active ? "text-ink-200" : "text-ink-500"}>
                       {done}/{inChapter.length}
                     </span>
                   </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-ink-700">
-                    <div
-                      className={`h-full rounded-full transition-[width] ${active ? "bg-linear-to-r from-jade-500 to-gold-400" : "bg-ink-500"}`}
-                      style={{ width: `${(done / inChapter.length) * 100}%` }}
-                    />
+                  <div className="meter h-1.5!">
+                    <span style={{ width: `${(done / inChapter.length) * 100}%`, background: active ? color : "#5a57a0" }} />
                   </div>
                 </div>
               );
             })}
           </div>
-          <span className="hud-label text-[12px] text-ink-300">
-            {completed}/{LEVELS.length}
-          </span>
           {hydrated && <RankChip />}
           <button
             onClick={(e) => {
@@ -277,7 +299,7 @@ export function PlayClient() {
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
-        <div className="flex h-[62vh] min-h-105 min-w-0 p-3 lg:h-auto lg:flex-[1.65]">
+        <div className="flex h-[62vh] min-h-105 min-w-0 p-3 pb-4 lg:h-auto lg:flex-[1.65]">
           <div
             ref={viewportRef}
             data-world
@@ -288,10 +310,10 @@ export function PlayClient() {
             onPointerUp={endDrag}
             onPointerCancel={endDrag}
             onContextMenu={(e) => e.preventDefault()}
-            className={`relative h-full w-full overflow-hidden bg-ink-950 outline-none transition-shadow ${
+            className={`relative h-full w-full overflow-hidden rounded-[20px] bg-ink-950 outline-none transition-shadow ${
               !typing && phase === "playing"
-                ? "shadow-[0_0_0_1px_rgba(63,224,200,0.55),0_0_30px_-6px_rgba(63,224,200,0.3)]"
-                : "shadow-[0_0_0_1px_rgba(199,154,62,0.35)]"
+                ? "shadow-[0_0_0_3px_rgba(63,210,250,0.7),0_6px_0_3px_#0b0a1f,0_0_40px_-6px_rgba(63,210,250,0.35)]"
+                : "shadow-[0_0_0_3px_#2d2b63,0_6px_0_3px_#0b0a1f]"
             }`}
           >
             <HiddenStage visible={flatten} scale={pageScale} />
@@ -308,8 +330,10 @@ export function PlayClient() {
             </div>
             {!worldReady && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-ink-950">
-                <span className="h-3 w-3 animate-spin border-2 border-gold-400 border-t-transparent" aria-hidden />
-                <span className="hud-label text-[13px] text-gold-300">Raising the world from the page…</span>
+                <span className="float-y">
+                  <DomFace size={56} />
+                </span>
+                <span className="font-display text-[17px] font-semibold text-gold-300">Raising the world from the page…</span>
               </div>
             )}
             <Hud typing={typing} />
@@ -339,7 +363,7 @@ export function PlayClient() {
           </div>
         </div>
 
-        <div className="min-h-80 flex-1 border-t border-gold-600/25 lg:min-h-0 lg:min-w-100 lg:max-w-150 lg:border-l lg:border-t-0">
+        <div className="min-h-80 flex-1 p-3 pt-0 lg:min-h-0 lg:min-w-100 lg:max-w-150 lg:pl-0 lg:pt-3">
           <CodePanel />
         </div>
       </div>

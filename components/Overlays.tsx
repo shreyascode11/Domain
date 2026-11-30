@@ -21,7 +21,7 @@ function Dialog({ label, children, width = "max-w-xl" }: { label: string; childr
     ref.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
   }, []);
   return (
-    <div className="absolute inset-0 z-20 flex overflow-y-auto bg-ink-950/75 p-4 backdrop-blur-[3px]">
+    <div className="absolute inset-0 z-20 flex overflow-y-auto bg-ink-950/70 p-4 backdrop-blur-[4px]">
       {/* m-auto centres the card when it fits and lets it scroll from the top when it doesn't. */}
       <div ref={ref} role="dialog" aria-modal="true" aria-label={label} className={`rise-in m-auto w-full ${width}`}>
         {children}
@@ -68,13 +68,13 @@ export function IntroOverlay() {
   if (showFable) {
     return (
       <Dialog label={`Chapter ${chapter.number}: ${chapter.title}`} width="max-w-2xl">
-        <div className="parchment rounded-sm px-8 py-6">
+        <div className="parchment rounded-[26px] px-8 py-7">
           <SubjectTrail current={chapter.number} />
           <div className="mt-4 text-center">
             <div className="hud-label text-[11px] text-parchment-700">
               Chapter {chapter.number} · {chapter.subject}
             </div>
-            <h2 className="mt-1 font-display text-[26px] font-bold text-[#3b2a10]">{chapter.title}</h2>
+            <h2 className="mt-1 font-title text-[32px] leading-tight text-[#3b2a10]">{chapter.title}</h2>
             <div className="mx-auto mt-2 h-px w-40 bg-linear-to-r from-transparent via-[#8a6a3a] to-transparent" />
           </div>
           <div className="mt-3 space-y-2.5 font-serif text-[15.5px] leading-relaxed text-[#3b2a10]">
@@ -85,14 +85,14 @@ export function IntroOverlay() {
             ))}
           </div>
           <p className="mt-4 border-t border-[#8a6a3a]/40 pt-3 text-center font-serif text-[15.5px] italic text-[#6b2f0a]">{chapter.moral}</p>
-          <div className="mt-3 rounded-sm border border-[#8a6a3a]/40 bg-[#fff8e6]/40 px-4 py-2.5 text-[14px] text-[#3b2a10]">
+          <div className="mt-3 rounded-2xl border-2 border-[#d9bd84] bg-white/50 px-4 py-3 text-[14px] font-semibold text-[#3b2a10]">
             <span className="hud-label text-[11px] text-ember-700">By the end of this chapter you can</span>
             <p>{chapter.outcome}</p>
           </div>
           <div className="mt-4 flex justify-center">
             <button
               data-autofocus
-              className="btn btn-gold"
+              className="btn btn-primary"
               onClick={() => {
                 markSeen(chapter.number);
                 setFableRead(true);
@@ -114,15 +114,15 @@ export function IntroOverlay() {
             <Eyebrow>
               {chapter.subject} · Lesson {level.number} of {levelsIn(chapter.number).length} · <span className="font-mono normal-case tracking-normal text-teal-300">{level.concept}</span>
             </Eyebrow>
-            <h2 className="title-inscription mt-1 text-3xl font-bold">{level.title}</h2>
+            <h2 className="title-inscription mt-1.5 text-[34px] leading-tight">{level.title}</h2>
           </div>
-          <div className="hidden shrink-0 sm:block">
-            <DomFace size={56} />
+          <div className="float-y hidden shrink-0 sm:block">
+            <DomFace size={64} />
           </div>
         </div>
         <div className="rule-ornament my-4" />
         <div className="grid gap-3">
-          <div className="border-l-2 border-gold-400 bg-gold-400/5 px-4 py-2.5">
+          <div className="rounded-2xl border-2 border-gold-400/30 bg-gold-400/8 px-4 py-3">
             <div className="hud-label text-[11px] text-gold-300">You will learn</div>
             <p className="mt-0.5 text-[15px] text-ink-100">
               <Code text={level.learn} />
@@ -132,7 +132,7 @@ export function IntroOverlay() {
             <Code text={level.lesson[0]} />
           </p>
           {SITE_STEPS[level.id] && (
-            <div className="flex items-center gap-3 rounded-md border border-jade-400/30 bg-jade-400/5 px-4 py-2.5">
+            <div className="flex items-center gap-3 rounded-2xl border-2 border-jade-400/30 bg-jade-400/8 px-4 py-3">
               <IconSite size={22} className="shrink-0 text-jade-400" />
               <div>
                 <div className="hud-label text-[11px] text-jade-400">This lesson builds on {SITE_NAME}</div>
@@ -142,7 +142,7 @@ export function IntroOverlay() {
               </div>
             </div>
           )}
-          <div className="border-l-2 border-teal-400 bg-teal-400/5 px-4 py-2.5">
+          <div className="rounded-2xl border-2 border-teal-400/30 bg-teal-400/8 px-4 py-3">
             <div className="hud-label text-[11px] text-teal-300">Your task</div>
             <p className="mt-0.5 text-[15px] text-ink-100">
               <Code text={level.objective} />
@@ -155,17 +155,17 @@ export function IntroOverlay() {
             ["Edit", `Change the ${FILE_LABEL[level.edit]} — the world rebuilds from it.`],
             ["Walk", "Reach the gold ledge to finish."],
           ].map(([k, t], i) => (
-            <li key={k} className="panel-soft px-3 py-2">
-              <div className="hud-label text-[11px] text-gold-400">
-                {i + 1} · {k}
+            <li key={k} className="panel-soft px-3 py-2.5 font-semibold">
+              <div className="mb-0.5 flex items-center gap-2 font-display text-[15px] font-semibold text-white">
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-gold-400 text-[12px] font-bold text-[#5a3600]">{i + 1}</span> {k}
               </div>
               {t}
             </li>
           ))}
         </ol>
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button data-autofocus className="btn btn-gold" onClick={start}>
-            Start the lesson <IconArrow size={15} />
+          <button data-autofocus className="btn btn-primary btn-lg" onClick={start}>
+            Start the level <IconArrow size={15} />
           </button>
           <button
             className="btn btn-ghost btn-sm"
@@ -209,7 +209,7 @@ function Quiz() {
   const right = picked === quiz.answer;
 
   return (
-    <section className="mt-5 border border-teal-400/30 bg-teal-400/5 p-4">
+    <section className="mt-5 rounded-2xl border-2 border-teal-400/30 bg-teal-400/8 p-4">
       <Eyebrow>Check your understanding</Eyebrow>
       <p className="mt-1 text-[15px] text-ink-100">
         <Code text={quiz.question} />
@@ -223,7 +223,7 @@ function Quiz() {
               key={i}
               onClick={() => setPicked(i)}
               disabled={picked !== null && right}
-              className={`flex items-center gap-2 border px-3 py-2 text-left font-mono text-[13px] transition-colors ${
+              className={`flex items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-left font-mono text-[13px] shadow-[0_3px_0_#0b0a1f] transition-all active:translate-y-0.5 active:shadow-none ${
                 reveal && right
                   ? "border-jade-400 bg-jade-600/20 text-jade-400"
                   : chosen
@@ -231,7 +231,7 @@ function Quiz() {
                     : "border-ink-600 bg-ink-900 text-ink-100 hover:border-teal-400"
               }`}
             >
-              <span className="hud-label w-4 text-[11px] text-ink-400">{String.fromCharCode(65 + i)}</span>
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-ink-700 font-display text-[12px] font-bold text-ink-200">{String.fromCharCode(65 + i)}</span>
               <span className="flex-1 break-all">{o}</span>
               {reveal && right && <IconCheck size={15} />}
               {chosen && !right && <IconX size={15} />}
@@ -278,7 +278,7 @@ function Rewards({ xp, xpBefore, rankUp, streak, streakGrew }: { xp: number; xpB
   return (
     <section className="mb-5 grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-center">
       <div className={`flex items-baseline gap-1.5 ${xp > 0 ? "xp-pop" : ""}`}>
-        <span className="font-display text-3xl font-black text-gold-300">+{shown}</span>
+        <span className="font-title text-4xl text-gold-300 [text-shadow:0_3px_0_#7a3d00]">+{shown}</span>
         <span className="hud-label text-[12px] text-gold-400">XP</span>
       </div>
       <div className="min-w-0">
@@ -286,8 +286,8 @@ function Rewards({ xp, xpBefore, rankUp, streak, streakGrew }: { xp: number; xpB
           <span className="text-teal-300">{rank.name}</span>
           <span className="text-ink-400">{rank.next ? `${total.toLocaleString()} / ${rank.next.xp.toLocaleString()} XP` : `${total.toLocaleString()} XP · top rank`}</span>
         </div>
-        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-ink-700">
-          <div className="h-full rounded-full bg-linear-to-r from-teal-500 via-gold-400 to-ember-400 transition-[width] duration-200" style={{ width: `${Math.round(rank.progress * 100)}%` }} />
+        <div className="meter mt-1.5 h-3.5!">
+          <span className="bg-linear-to-r from-gold-400 to-ember-400 duration-200!" style={{ width: `${Math.round(rank.progress * 100)}%` }} />
         </div>
         {xp === 0 && <p className="mt-1 text-[12.5px] text-ink-400">No new XP on a replay — earn the gold seal for a bonus.</p>}
       </div>
@@ -297,7 +297,7 @@ function Rewards({ xp, xpBefore, rankUp, streak, streakGrew }: { xp: number; xpB
         <span className="hud-label text-[11px]">day{streak === 1 ? "" : "s"}</span>
       </div>
       {rankUp && (
-        <div className="xp-pop rounded-md border border-gold-400/50 bg-gold-400/10 px-4 py-2 text-center sm:col-span-3">
+        <div className="xp-pop rounded-2xl border-2 border-gold-400/50 bg-gold-400/10 px-4 py-2.5 text-center sm:col-span-3">
           <span className="hud-label text-[11px] text-gold-400">New rank</span>
           <div className="font-display text-xl font-bold text-gold-200">{rankUp}</div>
         </div>
@@ -324,8 +324,8 @@ export function DebriefOverlay() {
             <Seal size={84} earned={result.gold} />
           </div>
           <div>
-            <div className="hud-label text-[12px] text-jade-400">Lesson complete</div>
-            <h2 className="title-inscription text-3xl font-bold">{level.title}</h2>
+            <div className="hud-label text-[13px] text-jade-400">Level complete!</div>
+            <h2 className="title-inscription text-[34px] leading-tight">{level.title}</h2>
             <div className="hud-label mt-1 text-[12px]">
               {result.gold ? (
                 <span className="text-gold-300">Gold seal earned</span>
@@ -351,7 +351,7 @@ export function DebriefOverlay() {
           {result.changes.length === 0 ? (
             <p className="mt-1 text-sm text-ink-300">Nothing — you found a way across without changing the code.</p>
           ) : (
-            <ul className="mt-2 space-y-1 border border-ink-600 bg-ink-950/80 p-3 font-mono text-[13px]">
+            <ul className="mt-2 space-y-1 rounded-2xl border-2 border-ink-700 bg-ink-950/80 p-3 font-mono text-[13px]">
               {result.changes.map((c, i) => (
                 <ChangeRow key={i} c={c} />
               ))}
@@ -387,7 +387,7 @@ export function DebriefOverlay() {
           <button className="btn btn-ghost btn-sm" onClick={replay}>
             Replay lesson
           </button>
-          <button data-autofocus className="btn btn-gold" onClick={next}>
+          <button data-autofocus className="btn btn-primary btn-lg" onClick={next}>
             {endsChapter ? "Finish the chapter" : `Next: ${following.title}`} <IconArrow size={15} />
           </button>
         </div>
@@ -411,7 +411,7 @@ export function ChapterCompleteOverlay({ onOpenMap }: { onOpenMap: () => void })
         <Eyebrow>
           Chapter {chapter.number} · {chapter.subject} complete
         </Eyebrow>
-        <h2 className="title-inscription mt-1 text-4xl font-black">{chapter.title}</h2>
+        <h2 className="title-inscription mt-1 text-[40px] leading-tight">{chapter.title}</h2>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
           {levels.map((l) => (
             <div key={l.id} className="flex flex-col items-center gap-1">
@@ -452,7 +452,7 @@ export function ChapterCompleteOverlay({ onOpenMap }: { onOpenMap: () => void })
             Open the map
           </button>
           {nextChapter && (
-            <button data-autofocus className="btn btn-gold" onClick={() => load(levelIndex + 1)}>
+            <button data-autofocus className="btn btn-primary" onClick={() => load(levelIndex + 1)}>
               Start {nextChapter.subject} <IconArrow size={15} />
             </button>
           )}

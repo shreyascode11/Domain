@@ -5,25 +5,22 @@ import Link from "next/link";
 import { CHAPTERS, LEVELS, levelsIn } from "@/lib/levels";
 import { firstIncompleteIndex, useProgressStore } from "@/lib/store";
 import { DomFace, GuidePortrait } from "./Emblems";
-import { IconArrow, IconCube, IconLayers, IconSite } from "./Icons";
+import { IconArrow, IconBolt, IconBook, IconCheck, IconFlame, IconGem, IconPencil, IconPlay, IconSite, IconStar, IconTrophy } from "./Icons";
 import { LandingDemo } from "./LandingDemo";
 import { SiteShowcase } from "./SiteBuild";
 import { WorldMap } from "./WorldMap";
+import { SUBJECT_COLOR as SUBJECT_RAIL } from "@/lib/theme";
 
-const SUBJECT_RAIL: Record<string, string> = {
-  HTML: "#5bd99a",
-  CSS: "#e0b85f",
-  Flexbox: "#ff9f43",
-  JavaScript: "#7df3e1",
-};
 
-/** A section wrapped like an element under inspection: dashed frame, selector tag. */
-function Framed({ tag, children, id }: { tag: string; children: React.ReactNode; id?: string }) {
+function SectionHead({ eyebrow, title, children }: { eyebrow: string; title: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <section id={id} className="framed scroll-mt-8">
-      <span className="framed-tag">{tag}</span>
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <span className="section-eyebrow">{eyebrow}</span>
+        <h2 className="text-stroke-title mt-3 text-[clamp(2rem,4vw,2.9rem)] leading-[1.02] text-ink-100">{title}</h2>
+      </div>
       {children}
-    </section>
+    </div>
   );
 }
 
@@ -40,181 +37,241 @@ export function TitleScreen() {
   const next = firstIncompleteIndex(progress);
 
   return (
-    <div className="blueprint relative min-h-screen text-ink-100">
-      <div className="mx-auto w-full max-w-295 px-5 sm:px-8">
-        <header className="flex items-center justify-between gap-4 border-b border-ink-700/70 py-5">
-          <Link href="/" className="flex items-center gap-3">
-            <DomFace size={34} />
-            <span className="title-inscription font-display text-xl font-black tracking-[0.24em]">DOMAIN</span>
+    <div className="blueprint relative min-h-screen overflow-x-clip text-ink-100">
+      <header className="sticky top-0 z-30 border-b-2 border-ink-800/80 bg-ink-900/80 backdrop-blur-md">
+        <div className="mx-auto flex w-full max-w-295 items-center justify-between gap-4 px-4 py-3 sm:px-8">
+          <Link href="/" className="wiggle-hover flex items-center gap-2.5">
+            <DomFace size={38} />
+            <span className="title-inscription text-[26px] leading-none">DOMAIN</span>
           </Link>
-          <nav className="flex items-center gap-2">
-            <a href="#course" className="hud-label hidden px-3 text-[12px] text-ink-300 hover:text-gold-200 sm:inline">
-              Course
-            </a>
-            <a href="#build" className="hud-label hidden px-3 text-[12px] text-ink-300 hover:text-gold-200 sm:inline">
-              The website
-            </a>
-            <a href="#map" className="hud-label hidden px-3 text-[12px] text-ink-300 hover:text-gold-200 sm:inline">
-              Map
-            </a>
-            <Link href="/play" className="btn btn-ghost btn-sm">
-              Play
+          <nav className="flex items-center gap-1 sm:gap-2">
+            {[
+              ["#how", "How it plays"],
+              ["#course", "Lessons"],
+              ["#build", "Your website"],
+              ["#map", "Map"],
+            ].map(([href, label]) => (
+              <a key={href} href={href} className="hidden rounded-xl px-3 py-2 font-display text-[15px] font-semibold text-ink-300 transition-colors hover:bg-ink-800 hover:text-ink-100 md:inline">
+                {label}
+              </a>
+            ))}
+            <Link href="/play" className="btn btn-primary btn-sm ml-1">
+              <IconPlay size={13} /> {started ? "Continue" : "Play free"}
             </Link>
           </nav>
-        </header>
+        </div>
+      </header>
 
-        {/* ——— Hero: the claim on the left, the proof on the right ——— */}
-        <div className="grid items-center gap-10 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:py-20">
+      <div className="mx-auto w-full max-w-295 px-4 sm:px-8">
+        {/* ——— Hero ——— */}
+        <div className="grid items-center gap-12 pb-10 pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:pb-16 lg:pt-16">
           <div className="min-w-0">
-            <div className="measure-line hud-label text-[11px] text-teal-300">A game made of real web pages</div>
-            <h1 className="mt-5 font-display text-[clamp(2.6rem,6vw,4.4rem)] font-black leading-[1.02] tracking-[-0.01em] text-ink-100">
+            <span className="section-eyebrow">
+              <IconStar size={13} className="text-gold-300" /> A platformer made of real web pages
+            </span>
+            <h1 className="text-stroke-title mt-5 text-[clamp(2.9rem,7vw,5.2rem)] leading-[0.95] text-ink-100">
               Learn to build the web
-              <span className="block text-gold-300">by walking through it.</span>
+              <span className="mt-1 block text-gold-300 [text-shadow:0_4px_0_#7a3d00]">by walking through it.</span>
             </h1>
-            <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-ink-200">
-              Every level is a live HTML document. The browser lays it out, and each element becomes a block you can stand on. The page starts broken — fix the code, and the ground rearranges under your feet.
+            <p className="mt-6 max-w-[44ch] text-[18px] font-semibold leading-relaxed text-ink-300">
+              Every level is a real web page turned into a 3D world. It starts broken — fix the <span className="text-jade-400">HTML</span>, <span className="text-teal-300">CSS</span> or{" "}
+              <span className="text-grape-300">JavaScript</span>, and the ground rearranges under your feet.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/play" className="btn btn-gold px-7! py-3! text-base!">
-                {started ? `Continue — ${LEVELS[next].title}` : "Start with your first element"} <IconArrow size={16} />
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <Link href="/play" className="btn btn-primary btn-lg">
+                {started ? (
+                  <>
+                    Continue: {LEVELS[next].title} <IconArrow size={18} />
+                  </>
+                ) : (
+                  <>
+                    <IconPlay size={16} /> Play lesson 1 — free
+                  </>
+                )}
               </Link>
-              <a href="#course" className="btn btn-ghost">
-                See the 120 lessons
+              <a href="#course" className="btn btn-ghost btn-lg">
+                See all 120 lessons
               </a>
             </div>
+            <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-[14px] font-bold text-ink-400">
+              {["Free to play", "No sign-up", "First level in 2 minutes"].map((t) => (
+                <li key={t} className="flex items-center gap-1.5">
+                  <IconCheck size={15} className="text-jade-400" /> {t}
+                </li>
+              ))}
+            </ul>
 
-            <dl className="mt-10 grid max-w-md grid-cols-3 gap-px overflow-hidden rounded-sm border border-ink-700 bg-ink-700">
+            <dl className="mt-9 grid max-w-lg grid-cols-3 gap-3">
               {[
-                ["120", "lessons"],
-                ["4", "chapters"],
-                ["1", "real website"],
-              ].map(([n, label]) => (
-                <div key={label} className="bg-ink-900/80 px-4 py-3">
-                  <dt className="font-display text-2xl font-bold text-gold-200">{n}</dt>
-                  <dd className="hud-label text-[11px] text-ink-400">{label}</dd>
+                { n: "120", label: "levels", color: "#58cc02", icon: <IconStar size={16} /> },
+                { n: "4", label: "worlds", color: "#3fd2fa", icon: <IconGem size={16} /> },
+                { n: "1", label: "real website", color: "#ffd23f", icon: <IconSite size={16} /> },
+              ].map((s) => (
+                <div key={s.label} className="rounded-2xl border-2 border-ink-700 bg-ink-850 px-4 py-3 shadow-[0_4px_0_#0b0a1f]">
+                  <dt className="flex items-center gap-1.5 font-title text-[30px] leading-none" style={{ color: s.color }}>
+                    {s.n} <span className="opacity-80">{s.icon}</span>
+                  </dt>
+                  <dd className="mt-1 text-[13px] font-extrabold text-ink-400">{s.label}</dd>
                 </div>
               ))}
             </dl>
           </div>
 
-          <div className="min-w-0">
+          <div className="relative min-w-0">
+            <div className="pointer-events-none absolute -top-12 right-6 z-10 hidden items-center gap-2 sm:flex">
+              <span className="rise-in rounded-2xl rounded-br-sm bg-gold-300 px-3.5 py-2 font-display text-[15px] font-bold text-[#3b2600] shadow-[0_4px_0_#c98a00]">
+                Try it — click a value!
+              </span>
+            </div>
             <LandingDemo />
           </div>
         </div>
 
-        {/* ——— What makes it different ——— */}
-        <Framed tag="<section class=&quot;how&quot;>">
-          <div className="grid gap-6 md:grid-cols-3">
+        {/* ——— How it plays ——— */}
+        <section id="how" className="framed scroll-mt-24">
+          <SectionHead eyebrow="How it plays" title={<>Read. Code. <span className="text-jade-400">Walk.</span></>}>
+            <p className="max-w-[40ch] text-[15px] font-semibold text-ink-400">Each level takes a few minutes. One idea, one broken page, one way across.</p>
+          </SectionHead>
+          <ol className="grid gap-5 md:grid-cols-3">
             {[
               {
-                icon: <IconLayers size={18} />,
-                title: "The browser is the rules engine",
-                body: "Nothing about CSS is simulated. The page is measured with getBoundingClientRect, so if the browser renders it, the world matches it — flex, grid, position, the lot.",
+                icon: <IconBook size={26} />,
+                color: "#a356f5",
+                title: "Read a bite-sized idea",
+                body: "One concept per level, an annotated example, and five hints that say a little more each time you ask.",
               },
               {
-                icon: <IconCube size={18} />,
-                title: "Broken until your code says otherwise",
-                body: "A bridge too short, a gate that won't open, stairs in the wrong order. The fix is the lesson, and the world tells you the moment the way is open.",
+                icon: <IconPencil size={26} />,
+                color: "#1cb0f6",
+                title: "Fix the broken page",
+                body: "A bridge too short, a gate that won't open. Change the code — the real browser lays it out, and the world rebuilds from it.",
               },
               {
-                icon: <IconSite size={18} />,
-                title: "You leave with a real website",
-                body: "Every lesson adds a piece to the Anthill Bakery: content from HTML, style from CSS, layout from flexbox, life from JavaScript.",
+                icon: <IconArrow size={26} />,
+                color: "#58cc02",
+                title: "Walk to the goal",
+                body: "If your code is right, the way opens. Reach the gold ledge to clear the level and grow your website.",
               },
-            ].map((card) => (
-              <article key={card.title} className="panel-soft flex flex-col gap-2 p-5">
-                <span className="text-teal-300">{card.icon}</span>
-                <h3 className="font-display text-[17px] font-bold text-gold-200">{card.title}</h3>
-                <p className="text-[14.5px] leading-snug text-ink-300">{card.body}</p>
-              </article>
+            ].map((s, i) => (
+              <li key={s.title} className="step-tile">
+                <div className="flex items-center justify-between">
+                  <span className="step-icon" style={{ background: s.color }}>
+                    {s.icon}
+                  </span>
+                  <span className="font-title text-[44px] leading-none text-ink-700">{i + 1}</span>
+                </div>
+                <h3 className="mt-4 font-display text-[21px] font-bold text-ink-100">{s.title}</h3>
+                <p className="mt-1.5 text-[15px] font-semibold leading-snug text-ink-400">{s.body}</p>
+              </li>
             ))}
-          </div>
-        </Framed>
+          </ol>
+
+          <ul className="mt-6 flex flex-wrap justify-center gap-2.5">
+            {[
+              { icon: <IconBolt size={14} />, text: "Earn XP and climb 8 ranks", c: "text-gold-300 bg-gold-400/10 border-gold-400/30" },
+              { icon: <IconFlame size={14} />, text: "Keep a daily streak", c: "text-ember-300 bg-ember-400/10 border-ember-400/30" },
+              { icon: <IconTrophy size={14} />, text: "Collect gold seals", c: "text-gold-200 bg-gold-200/10 border-gold-200/25" },
+              { icon: <IconSite size={14} />, text: "Grow a real website", c: "text-jade-400 bg-jade-400/10 border-jade-400/30" },
+            ].map((r) => (
+              <li key={r.text} className={`pill border-2 ${r.c}`}>
+                {r.icon} {r.text}
+              </li>
+            ))}
+          </ul>
+          <p className="mx-auto mt-5 max-w-[62ch] text-center text-[13.5px] font-semibold text-ink-500">
+            Nothing about the code is simulated: each page is measured with <code className="code-chip">getBoundingClientRect</code>, so if the browser renders it, the world matches it.
+          </p>
+        </section>
 
         {/* ——— The course ——— */}
-        <Framed tag="<ol class=&quot;course&quot;>" id="course">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <div className="hud-label text-[11px] text-teal-300">The course, in order</div>
-              <h2 className="font-display text-3xl font-bold text-gold-200">Four chapters, 120 lessons</h2>
-            </div>
-            <p className="max-w-[42ch] text-[14px] text-ink-300">
-              Each lesson: one idea, an annotated example, five hints when you want them, and a level you can only cross once the code is right.
-            </p>
-          </div>
+        <section id="course" className="framed scroll-mt-24">
+          <SectionHead eyebrow="The course" title={<>Four worlds. <span className="text-gold-300">120 levels.</span></>}>
+            {hydrated && completed > 0 && (
+              <div className="pill border-2 border-jade-400/30 bg-jade-400/10 text-jade-400">
+                <IconCheck size={14} /> {completed} of {LEVELS.length} cleared
+              </div>
+            )}
+          </SectionHead>
 
-          <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <ol className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {CHAPTERS.map((c) => {
               const lessons = levelsIn(c.number);
-              const done = lessons.filter((l) => progress[l.id]?.completed).length;
+              const done = hydrated ? lessons.filter((l) => progress[l.id]?.completed).length : 0;
+              const rail = SUBJECT_RAIL[c.subject];
               return (
-                <li key={c.number} className="chapter-card" style={{ ["--rail" as string]: SUBJECT_RAIL[c.subject] }}>
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="hud-label text-[12px]" style={{ color: SUBJECT_RAIL[c.subject] }}>
-                      {String(c.number).padStart(2, "0")} · {c.subject}
+                <li key={c.number} className="chapter-card" style={{ ["--rail" as string]: rail }}>
+                  <div className="relative flex items-start justify-between gap-2">
+                    <span className="world-badge">{c.number}</span>
+                    <span className="pill bg-ink-950/50 text-[12px]" style={{ color: rail }}>
+                      {c.subject}
                     </span>
-                    <span className="font-mono text-[11px] text-ink-400">{hydrated ? `${done}/${lessons.length}` : `${lessons.length}`}</span>
                   </div>
-                  <h3 className="mt-2 font-display text-[16px] font-bold leading-snug text-gold-200">{c.title}</h3>
-                  <p className="mt-1.5 flex-1 text-[13.5px] leading-snug text-ink-300">{c.outcome}</p>
-                  <div className="mt-3 flex flex-wrap gap-1">
+                  <div className="relative mt-4 text-[12px] font-extrabold uppercase tracking-wider text-ink-500">World {c.number}</div>
+                  <h3 className="relative font-display text-[19px] font-bold leading-snug text-ink-100">{c.title}</h3>
+                  <p className="mt-2 flex-1 text-[14px] font-semibold leading-snug text-ink-400">{c.outcome}</p>
+                  <div className="mt-4 flex flex-wrap gap-1.5">
                     {lessons.slice(0, 4).map((l) => (
                       <code key={l.id} className="code-chip text-[11px]" title={l.concept}>
                         {l.concept.length > 20 ? `${l.concept.slice(0, 19)}…` : l.concept}
                       </code>
                     ))}
-                    {lessons.length > 4 && <span className="hud-label self-center px-1 text-[11px] text-ink-500">+{lessons.length - 4}</span>}
+                    {lessons.length > 4 && <span className="self-center px-1 text-[12px] font-extrabold text-ink-500">+{lessons.length - 4}</span>}
                   </div>
-                  {hydrated && done > 0 && (
-                    <div className="mt-3 h-1 overflow-hidden rounded-full bg-ink-700">
-                      <div className="h-full rounded-full" style={{ width: `${(done / lessons.length) * 100}%`, background: SUBJECT_RAIL[c.subject] }} />
+                  <div className="mt-4 flex items-center gap-2.5">
+                    <div className="meter flex-1">
+                      <span style={{ width: `${(done / lessons.length) * 100}%`, background: rail }} />
                     </div>
-                  )}
+                    <span className="font-display text-[13px] font-bold text-ink-300">
+                      {done}/{lessons.length}
+                    </span>
+                  </div>
                 </li>
               );
             })}
           </ol>
-        </Framed>
+        </section>
 
         {/* ——— The website you build ——— */}
-        <Framed tag="<section id=&quot;build&quot;>" id="build">
-          <SiteShowcase hydrated={hydrated} />
-        </Framed>
+        <section id="build" className="framed scroll-mt-24">
+          <div className="rounded-[28px] border-2 border-ink-700 bg-ink-850/70 p-5 shadow-[0_6px_0_#0b0a1f] sm:p-8">
+            <SiteShowcase hydrated={hydrated} />
+          </div>
+        </section>
 
         {/* ——— The map ——— */}
-        <Framed tag="<nav class=&quot;map&quot;>" id="map">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <div className="hud-label text-[11px] text-teal-300">Every lesson, one chart</div>
-              <h2 className="font-display text-3xl font-bold text-gold-200">The map</h2>
-            </div>
-            <div className="hud-label text-[12px] text-ink-400">{hydrated ? `${completed} of ${LEVELS.length} complete` : "Scroll, drag, or use the arrows"}</div>
-          </div>
+        <section id="map" className="framed scroll-mt-24">
+          <SectionHead eyebrow="World map" title={<>Every level, <span className="text-grape-300">one map.</span></>}>
+            <div className="text-[14px] font-bold text-ink-400">{hydrated ? `${completed} of ${LEVELS.length} complete` : "Scroll, drag, or use the arrows"}</div>
+          </SectionHead>
           <WorldMap currentIndex={hydrated ? next : undefined} />
-        </Framed>
+        </section>
 
         {/* ——— Close ——— */}
-        <section className="grid gap-8 border-t border-ink-700/70 py-14 md:grid-cols-[1.2fr_1fr] md:items-center">
+        <section className="cta-band my-16 grid gap-8 px-6 py-10 sm:px-10 md:grid-cols-[1.3fr_1fr] md:items-center">
           <div className="flex items-start gap-4">
-            <GuidePortrait size={52} />
+            <div className="float-y">
+              <GuidePortrait size={64} />
+            </div>
             <div>
-              <div className="hud-label text-[11px] text-gold-400">The Old Ant</div>
-              <p className="mt-1 max-w-[46ch] font-serif text-[18px] italic leading-relaxed text-ink-200">
+              <div className="hud-label text-[12px] text-gold-300">The Old Ant says</div>
+              <p className="mt-1 max-w-[40ch] font-display text-[22px] font-semibold leading-snug text-white">
                 &ldquo;Nobody learns to build by watching. Write one line, see what it does, then write the next.&rdquo;
               </p>
             </div>
           </div>
-          <div className="md:justify-self-end">
-            <Link href="/play" className="btn btn-gold px-7! py-3! text-base!">
-              {started ? "Continue the course" : "Start from zero"} <IconArrow size={16} />
+          <div className="md:justify-self-end md:text-right">
+            <Link href="/play" className="btn btn-yellow btn-lg nudge">
+              {started ? "Continue the course" : "Start level 1"} <IconArrow size={18} />
             </Link>
-            <p className="mt-2 text-[13px] text-ink-400">Free, no account needed. Progress saves in this browser.</p>
+            <p className="mt-3 text-[14px] font-bold text-white/70">Free, no account needed. Progress saves in this browser.</p>
           </div>
         </section>
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-ink-700/70 py-6 text-[12.5px] text-ink-500">
-          <span>© {new Date().getFullYear()} Shreyas · All rights reserved</span>
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink-800 py-6 text-[13px] font-semibold text-ink-500">
+          <span className="flex items-center gap-2">
+            <DomFace size={22} /> © {new Date().getFullYear()} Shreyas · All rights reserved
+          </span>
           <span className="font-mono">the world is the document</span>
         </footer>
       </div>

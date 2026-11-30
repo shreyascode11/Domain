@@ -5,7 +5,8 @@ import { useLevelStore, useProgressStore } from "@/lib/store";
 import { HINT_RUNGS, LEVELS, chapterOf, levelsIn } from "@/lib/levels";
 import { Code } from "./Code";
 import { GuidePortrait } from "./Emblems";
-import { IconCube, IconLayers, IconReset, IconRespawn, IconSide } from "./Icons";
+import { IconCube, IconLayers, IconReset, IconRespawn, IconSide, IconStar } from "./Icons";
+import { SUBJECT_COLOR } from "@/lib/theme";
 
 /** After a mouse click, hand focus back so the keyboard drives the player. */
 function clicked(action: () => void) {
@@ -82,7 +83,7 @@ function GuideBubble() {
                     setShowingRung(0);
                     reveal();
                   })}
-                  className="btn btn-gold btn-sm"
+                  className="btn btn-primary btn-sm"
                 >
                   Give me a hint
                 </button>
@@ -106,9 +107,13 @@ function LevelClear() {
   return (
     <div role="status" className="pointer-events-none absolute inset-x-0 top-[28%] flex justify-center">
       <div className="level-clear text-center">
-        <div className="hud-label text-[12px] tracking-[0.4em] text-teal-300">Lesson complete</div>
-        <div className="title-inscription font-display text-5xl font-black tracking-[0.12em] sm:text-6xl">Level Clear</div>
-        <div className="mt-1 font-mono text-[13px] text-gold-200">{concept}</div>
+        <div className="flex justify-center gap-2 text-gold-300 drop-shadow-[0_3px_0_#7a3d00]">
+          <IconStar size={30} />
+          <IconStar size={42} className="-mt-3" />
+          <IconStar size={30} />
+        </div>
+        <div className="title-inscription text-6xl sm:text-7xl">Level clear!</div>
+        <div className="mt-2 inline-block rounded-full bg-ink-950/70 px-3 py-1 font-mono text-[13px] font-bold text-teal-300">{concept}</div>
       </div>
     </div>
   );
@@ -130,8 +135,8 @@ function PathOpenToast() {
       <div className="panel flex items-center gap-3 px-4 py-2.5">
         <span className="path-open-gem" aria-hidden />
         <div>
-          <div className="hud-label text-[11px] text-jade-400">Your code worked</div>
-          <div className="font-display text-[16px] font-bold text-gold-200">The way is open — walk to the goal</div>
+          <div className="hud-label text-[11px] text-jade-400">Your code worked!</div>
+          <div className="font-display text-[17px] font-bold text-white">The way is open — walk to the goal</div>
         </div>
       </div>
     </div>
@@ -148,7 +153,7 @@ function FallFlash() {
 function Step({ done, children }: { done: boolean; children: ReactNode }) {
   return (
     <span className={`flex items-center gap-1.5 ${done ? "text-jade-400" : "text-ink-200"}`}>
-      <span className={`h-2 w-2 rotate-45 border ${done ? "border-jade-400 bg-jade-400" : "border-ink-400"}`} aria-hidden />
+      <span className={`grid h-4 w-4 place-items-center rounded-full border-2 text-[9px] ${done ? "border-jade-400 bg-jade-400 text-ink-950" : "border-ink-400"}`} aria-hidden>{done ? "✓" : ""}</span>
       {children}
     </span>
   );
@@ -222,20 +227,18 @@ export function Hud({ typing }: { typing: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3">
       <div className="flex items-start justify-between gap-3">
-        <div className="panel-soft pointer-events-auto max-w-96 px-3.5 py-2.5">
-          <div className="hud-label flex items-center gap-2 text-[11px] text-gold-400">
-            <span>
-              {chapter.subject} · Lesson {level.number}/{levelsIn(chapter.number).length}
+        <div className="panel-soft pointer-events-auto max-w-96 px-4 py-3">
+          <div className="flex items-center gap-2 text-[12px] font-extrabold">
+            <span className="rounded-full px-2 py-0.5 text-ink-950" style={{ background: SUBJECT_COLOR[chapter.subject] }}>
+              {chapter.subject}
             </span>
-            {falls > 0 && (
-              <>
-                <span className="text-ink-500">◆</span>
-                <span className="text-ember-300">Falls {falls}</span>
-              </>
-            )}
+            <span className="text-ink-300">
+              Level {level.number}/{levelsIn(chapter.number).length}
+            </span>
+            {falls > 0 && <span className="rounded-full bg-blood-400/15 px-2 py-0.5 text-blood-400">Falls {falls}</span>}
           </div>
-          <div className="mt-0.5 font-display text-[17px] font-bold text-gold-200">{level.title}</div>
-          <div className="mt-1 text-[13px] leading-snug text-ink-200">
+          <div className="mt-1 font-display text-[19px] font-bold leading-tight text-white">{level.title}</div>
+          <div className="mt-1 text-[13.5px] font-semibold leading-snug text-ink-200">
             <Code text={level.objective} />
           </div>
         </div>
