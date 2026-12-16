@@ -33,13 +33,38 @@ function find(view: EditorView, code: string) {
   return true;
 }
 
-/** Put `code` on its own line: the cursor's line if blank, else a new line below it. */
+const SLOT_COMMENT = /^\s*(<!--|\/\*|\/\/).*\b(below|here|write|add)\b/i;
+
+/**
+ * The level's own "write new things below" slot: the lines after such a
+ * comment, up to the first line indented less than it (the closing tag).
+ * Returns the first blank line there, or the last line to add after.
+ */
+function slotLine(view: EditorView) {
+  const doc = view.state.doc;
+  for (let n = 1; n <= doc.lines; n++) {
+    const text = doc.line(n).text;
+    if (!SLOT_COMMENT.test(text)) continue;
+    const indent = text.match(/^\s*/)?.[0].length ?? 0;
+    let last = doc.line(n);
+    for (let k = n + 1; k <= doc.lines; k++) {
+      const l = doc.line(k);
+      if (!l.text.trim()) return l;
+      if ((l.text.match(/^\s*/)?.[0].length ?? 0) < indent) break;
+      last = l;
+    }
+    return last;
+  }
+  return null;
+}
+
+/** Put `code` on its own line: in the level's slot if it has one, else at the cursor. */
 function insert(view: EditorView, code: string) {
   const { state } = view;
-  let line = state.doc.lineAt(state.selection.main.head);
+  let line = slotLine(view) ?? state.doc.lineAt(state.selection.main.head);
   // Never touched the editor yet: aim for the blank line the level left under a
   // comment ("Write new stones below"), else the first blank line inside a block.
-  if (!view.hasFocus && state.selection.main.head === 0) {
+  if (!slotLine(view) && !view.hasFocus && state.selection.main.head === 0) {
     const blankAfter = (test: (prev: string) => boolean) => {
       for (let n = 2; n <= state.doc.lines; n++) {
         if (!state.doc.line(n).text.trim() && test(state.doc.line(n - 1).text)) return state.doc.line(n);
