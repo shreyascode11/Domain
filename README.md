@@ -18,7 +18,7 @@ A 3D platformer where every level is a real web page. Fix the HTML, CSS or JavaS
 
 <br>
 
-<img src="docs/screenshots/play.jpg" alt="A lesson in DOMAIN: the 3D world on the left, the HTML editor on the right" width="900">
+<img src="docs/screenshots/play.jpg" alt="A lesson in DOMAIN: Dom collects a code gem on a stone the learner just wrote; the mission card and HTML editor are on the right" width="900">
 
 </div>
 
@@ -29,6 +29,7 @@ A 3D platformer where every level is a real web page. Fix the HTML, CSS or JavaS
 - [Overview](#overview)
 - [Screenshots](#screenshots)
 - [The course](#the-course)
+- [How it plays](#how-it-plays)
 - [How it works](#how-it-works)
 - [Design](#design)
 - [Security](#security)
@@ -51,15 +52,22 @@ As you finish lessons you also build a real website, the **Anthill Bakery**. It 
 **Highlights**
 
 - **120 lessons** across HTML, CSS, Flexbox and JavaScript, each with an explanation, annotated example, steps, a reference card, five progressive hints, a debrief and a quiz.
+- **Time stops while you code.** Click into the editor mid-jump and Dom freezes in the air: write the floor beneath him, press <kbd>Esc</kbd>, and land on it.
+- **Code gems.** Every block your edit creates or moves carries a gem; picking it up names the element you wrote (`+ <div.stone>`).
+- **Gentle on beginners:** the mission, steps and hints sit right above the editor, step code is clickable, and the Old Ant offers help after two falls.
 - **The real browser is the rules engine.** CSS is never simulated: if the browser renders it, the world matches it.
 - **JavaScript runs for real**, with loop guards, beginner-friendly errors, a console, modules, a pretend server for `fetch`, and sandboxed storage.
 - **A website that grows with you**, shown after every lesson as a before-and-after reveal.
-- **It feels like a game:** a cozy night-time arcade look with chunky, pressable buttons, dust and confetti, a "Level clear!" celebration, XP, eight builder ranks and a daily streak — and the world tells you the moment your code makes the goal reachable.
+- **It feels like a game:** four themed worlds, chunky pressable buttons, dust and confetti, a "Level clear!" celebration, 1–3 stars per level, XP, eight builder ranks and a daily streak — and the world tells you the moment your code makes the goal reachable.
 - **In-world DevTools:** click any block to inspect its element, box, CSS rules and event listeners, or press **F** to see the flat page.
 
 ## Screenshots
 
 <table>
+<tr>
+<td width="50%"><img src="docs/screenshots/timestop.jpg" alt="Dom frozen in mid-air over a gap while the learner types in the editor, with a frosty rim around the world" width="100%"><br><em>Time stops while you code: Dom hangs over the gap until you've written the floor.</em></td>
+<td width="50%"><img src="docs/screenshots/worlds.jpg" alt="The four worlds side by side: a turquoise HTML morning, a pink CSS sunset, an amber Flexbox twilight and a violet JavaScript night" width="100%"><br><em>Four worlds, one per subject, each with its own sky and drifting code.</em></td>
+</tr>
 <tr>
 <td width="50%"><img src="docs/screenshots/hero.jpg" alt="The DOMAIN landing page: the headline, a Play button, and a live CSS demo" width="100%"><br><em>The landing page proves the mechanic: change a property, watch the ground move.</em></td>
 <td width="50%"><img src="docs/screenshots/site.jpg" alt="The website you build, with a checklist of pieces earned" width="100%"><br><em>The website you build, one piece per lesson.</em></td>
@@ -82,6 +90,25 @@ flowchart LR
 | **CSS** | 38 | Selectors and combinators, pseudo-classes and pseudo-elements, specificity, inheritance, `!important`, the box model, units, `calc`/`clamp`, colour, positioning, `z-index`, overflow, Grid, backgrounds, shadows, gradients, typography, custom properties, transitions |
 | **Flexbox** | 12 | Container vs item, `display: flex`, direction, wrap, `justify-content`, `align-items`, `align-content`, `gap`, grow/shrink/basis, `align-self`/`order`, the `min-width: auto` gotcha, patterns and when to use Grid |
 | **JavaScript** | 50 | `let`/`const`, types, references, equality and truthiness, template literals, operators, control flow, loops, functions, hoisting, scope, closures, `this`, callbacks, arrays, objects, JSON, the DOM, events, delegation, timers, promises, `async`/`await`, `Promise.all`, `fetch`, loading and error states, modules, storage, debugging, classes, `Map`/`Set`, regex, dates, strict mode |
+
+## How it plays
+
+Each level is short: one idea, one broken page, one way across.
+
+1. **The briefing.** The Old Ant explains the idea in a sentence and gives you the mission. *Let's go!* opens the file you'll edit.
+2. **The mission card.** Pinned above the editor: the task, tickable steps, a live **Path blocked / Path open — go!** status and the hint ladder. Code in a step is clickable — it finds that code in your file, or drops it into the level's "write here" slot when the step says to type it.
+3. **Code while time stands still.** As long as the editor has focus, Dom's physics pause, even mid-jump. Your edits still rebuild the world, and a block that appears under Dom lifts him onto it. Press <kbd>Esc</kbd> and time runs again.
+4. **Walk it.** Gems spin above every block your code made or moved, compared with the page as the level opened. Collect them on the way to the gold ledge.
+5. **The debrief.** Stars, XP, your streak, the code gems you collected, exactly what you changed, the rule to remember, a quiz, and the new piece of your website.
+
+| Reward | How you earn it |
+| --- | --- |
+| ⭐⭐⭐ Stars | 3 for solving without hints, 2 after one or two hints, 1 after more. Your best is kept and shown on the map. |
+| 🏅 Gold seal | Solving it the way the lesson teaches (each lesson's rubric), without the final "show me the answer" hint. |
+| 💎 Code gems | One on each block your edit built or moved. They're a tally, not XP, so padding the page earns nothing. |
+| ⚡ XP · 🔥 Streak | XP for a first clear, a first gold seal and each new day of your streak; eight builder ranks to climb. |
+
+**Fair play.** Only the level's own start and goal count: renaming another block to `goal` (in HTML, or with `classList` in JavaScript) gets a "Nice try!" instead of a win.
 
 ## How it works
 
@@ -165,7 +192,7 @@ flowchart LR
 
 ## Design
 
-The interface is a **cozy arcade at night**: a deep violet-navy sky that frames the bright 3D world, with rounded, chunky pieces that feel like they can be pressed. It borrows what the most-loved learning games do well:
+The interface is a **cozy arcade at night**: a deep violet-navy frame around a vivid 3D world, with rounded, chunky pieces that feel like they can be pressed. It borrows what the most-loved learning games do well:
 
 | Colour | Means | Where you see it |
 | --- | --- | --- |
@@ -178,6 +205,8 @@ The interface is a **cozy arcade at night**: a deep violet-navy sky that frames 
 
 - **Buttons press down.** Every button sits on a darker lip and sinks into it when clicked, with springy easing.
 - **Each subject is a world with its own colour:** HTML green, CSS sky, Flexbox orange, JavaScript purple, used on the landing page, in the header and on the lesson card.
+- **Each world has its own magic hour** (`lib/biomes.ts`): a turquoise morning for HTML, a candy sunset for CSS, amber twilight for Flexbox and a crystal night for JavaScript, each with a coloured sea of cloud and bits of its language (`</>`, `{ }`, `flex`, `=>`) drifting through the sky.
+- **The world map is a night-sky star chart:** each chapter a region edged in its colour, gold routes for cleared paths, stars over finished levels.
 - **Type:** Lilita One for game titles, Fredoka for headings and buttons, Nunito for reading, JetBrains Mono for code.
 - **Motion is short and purposeful**, and turned off for anyone who prefers reduced motion.
 
@@ -189,6 +218,7 @@ Learners write and run real code, so the game keeps that code in a fenced yard:
 
 - **HTML can't run script.** `on…` handlers and `javascript:` links are rejected by the validator with a friendly message, and a second, browser-based sanitizer (`lib/htmlSanitize.ts`) strips anything that could run code before markup reaches the page.
 - **Nothing leaves the site.** A Content-Security-Policy, which the level's iframe inherits, blocks requests, images and forms aimed at other sites, so code can't send data anywhere. Frames from other sites are refused too (no clickjacking).
+- **Only the real goal wins.** The stage records the goal's identity when a level loads; a level is only cleared with exactly one start and one goal, and that goal unchanged.
 - **Saved progress is validated** when it loads, so a corrupted or hand-edited save can't stop the game from starting; if anything does crash, a recovery screen offers to try again or reset progress.
 - **The admin login** checks passwords in constant time, signs sessions with HMAC in an `httpOnly`, `SameSite=Strict` cookie, and locks an IP out after repeated wrong guesses.
 - **Dependencies** are kept free of known vulnerabilities (`npm audit`).
@@ -260,6 +290,8 @@ On Vercel, add the same two variables under **Project → Settings → Environme
 | --- | --- |
 | <kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> | Move |
 | <kbd>Space</kbd> | Jump |
+| Click into the editor | Stop time while you code (even mid-jump) |
+| <kbd>Esc</kbd> | Leave the editor and let time run |
 | <kbd>V</kbd> | Switch between 3D and side view |
 | <kbd>F</kbd> | Show the flat web page |
 | <kbd>R</kbd> | Respawn at the start |
@@ -286,16 +318,19 @@ Domain/
 │   ├── HiddenStage.tsx       The iframe page the world is measured from
 │   ├── Scene3D.tsx           Sky, ridges, clouds, islands and post-processing
 │   ├── Platform.tsx          Blocks and container frames
-│   ├── Player.tsx            Character, camera and controls
+│   ├── Player.tsx            Character, camera, controls and the time stop
+│   ├── CodeGems.tsx          Gems on every block your edit built or moved
 │   ├── CodePanel.tsx         Learn / HTML / CSS / JS tabs and the console
+│   ├── MissionCard.tsx       Task, clickable steps, path status and hints above the editor
 │   ├── LessonPanel.tsx       Lesson content and hints
 │   ├── Inspector.tsx         In-world DevTools
 │   ├── Overlays.tsx          Intro, debrief, quiz, map, chapter complete
+│   ├── Stars.tsx             The 1–3 star rating
 │   ├── SiteBuild.tsx         "Your website grew", My Site, landing showcase
 │   ├── SitePreview.tsx       The browser-window site preview
 │   ├── TitleScreen.tsx       Landing page
 │   ├── AdminLogin.tsx        The /admin form
-│   └── WorldMap.tsx          The course map
+│   └── WorldMap.tsx          The star-chart course map
 ├── lib/
 │   ├── levels.ts             Chapters, plus the HTML, CSS and Flexbox lessons
 │   ├── jsLevels/             The 50 JavaScript lessons and their world kit
