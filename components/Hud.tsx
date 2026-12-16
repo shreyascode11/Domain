@@ -219,7 +219,7 @@ function ControlsCoach({ typing }: { typing: boolean }) {
             <span className="keycap">Space</span>
             <span className="hud-label ml-0.5 text-[11px]">Jump</span>
           </span>
-          <span className="hidden text-[11px] text-ink-400 md:inline">Right-drag look · Scroll zoom · Click a block to inspect</span>
+          <span className="hidden text-[11px] text-ink-400 md:inline">Click into the code mid-jump to stop time · Right-drag look · Click a block to inspect</span>
         </>
       ) : (
         <>

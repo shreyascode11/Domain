@@ -156,8 +156,8 @@ export function IntroOverlay() {
           <ol className="mx-7 mt-3 grid gap-1.5 text-[13px] text-ink-300 sm:grid-cols-3">
             {[
               ["Code", `Change the ${FILE_LABEL[level.edit]} on the right. The mission card there has the steps.`],
-              ["Watch", "The world rebuilds from your code as you type."],
-              ["Walk", "A D to move, Space to jump. Reach the gold ledge."],
+              ["Watch", "The world rebuilds as you type — and time stops while you code, even mid-jump."],
+              ["Walk", "A D to move, Space to jump. Grab the gems on blocks you built, then reach the gold ledge."],
             ].map(([k, t], i) => (
               <li key={k} className="panel-soft px-3 py-2.5 font-semibold">
                 <div className="mb-0.5 flex items-center gap-2 font-display text-[15px] font-semibold text-white">
