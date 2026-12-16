@@ -209,6 +209,58 @@ function Islands({ biome }: { biome: Biome }) {
   );
 }
 
+/**
+ * Bits of the chapter's language — `</>`, `{ }`, `=>` — drifting up through
+ * the far sky in the subject's colour, so the world itself reads as code.
+ */
+function CodeGlyphs({ glyphs, color }: { glyphs: string[]; color: string }) {
+  const group = useRef<THREE.Group>(null);
+  const items = useMemo(
+    () =>
+      Array.from({ length: 22 }, (_, i) => ({
+        text: glyphs[i % glyphs.length],
+        x: (seeded(i + 300) - 0.5) * 90,
+        y: -8 + seeded(i + 340) * 26,
+        z: -26 - seeded(i + 380) * 34,
+        size: 0.9 + seeded(i + 420) * 1.6,
+        speed: 0.18 + seeded(i + 460) * 0.3,
+        sway: seeded(i + 500) * Math.PI * 2,
+      })),
+    [glyphs]
+  );
+  const t = useRef(0);
+  useFrame((_, dt) => {
+    t.current += dt;
+    group.current?.children.forEach((c, i) => {
+      const it = items[i];
+      c.position.y += it.speed * dt;
+      if (c.position.y > 20) c.position.y = -10;
+      c.position.x = it.x + Math.sin(t.current * 0.3 + it.sway) * 1.2;
+      c.rotation.z = Math.sin(t.current * 0.4 + it.sway) * 0.12;
+    });
+  });
+  return (
+    <group ref={group}>
+      {items.map((it, i) => (
+        <Text
+          key={i}
+          position={[it.x, it.y, it.z]}
+          fontSize={it.size}
+          color={color}
+          fillOpacity={0.45}
+          anchorX="center"
+          anchorY="middle"
+          material-toneMapped={false}
+          material-depthWrite={false}
+          material-fog={false}
+        >
+          {it.text}
+        </Text>
+      ))}
+    </group>
+  );
+}
+
 /** The page itself: a faint frame marking the edges of <body>, just behind the blocks. */
 function PageFrame() {
   const w = STAGE_WIDTH / SCALE;
@@ -287,10 +339,11 @@ export function Scene3D() {
 
       <Ridge z={-120} y={-14} height={34} color={biome.ridgeFar} seed={1.3} width={420} />
       <Ridge z={-85} y={-14} height={24} color={biome.ridgeNear} seed={4.1} width={320} />
-      <Clouds tint={night ? "#8f86d6" : "#ffffff"} />
+      <Clouds tint={night ? "#8f86d6" : biome.hemiSky} />
       <CloudSea biome={biome} />
       <Islands biome={biome} />
-      <Sparkles count={60} scale={[26, 12, 8]} position={[0, 0, -1]} size={2.2} speed={0.25} opacity={0.6} color={night ? "#b9a8ff" : "#fff2c4"} />
+      <CodeGlyphs glyphs={biome.glyphs} color={biome.accent} />
+      <Sparkles count={70} scale={[26, 12, 8]} position={[0, 0, -1]} size={2.4} speed={0.25} opacity={0.7} color={night ? "#b9a8ff" : biome.seaGlow} />
 
       <PageFrame />
       {worldObjects.map((obj) => (
