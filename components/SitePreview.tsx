@@ -21,6 +21,9 @@ type Props = {
 export function SitePreview({ done, spotlight, height = 360, className = "" }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
+  // The page inside scrolls on its own. Until you click into it, let the
+  // wheel scroll the page around it instead, so it never traps your scroll.
+  const [exploring, setExploring] = useState(false);
   const key = done.join(",");
   const site = useMemo(() => {
     const set = new Set(key ? key.split(",") : []);
@@ -48,14 +51,24 @@ export function SitePreview({ done, spotlight, height = 360, className = "" }: P
           <IconLock size={10} className="shrink-0 text-jade-400" /> {SITE_URL}
         </span>
       </div>
-      <div ref={box} className="relative w-full overflow-hidden bg-white" style={{ height }}>
+      <div ref={box} className="group relative w-full overflow-hidden bg-white" style={{ height }} onMouseLeave={() => setExploring(false)}>
         <iframe
           title="Your website"
           sandbox="allow-scripts"
           srcDoc={site.srcdoc}
-          className="absolute left-0 top-0 origin-top-left border-0"
+          className={`absolute left-0 top-0 origin-top-left border-0 ${exploring ? "" : "pointer-events-none"}`}
           style={{ width: PAGE_WIDTH, height: height / scale, transform: `scale(${scale})` }}
         />
+        {!exploring && (
+          <button
+            type="button"
+            onClick={() => setExploring(true)}
+            className="absolute inset-0 flex items-end justify-center bg-transparent pb-4 opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
+            aria-label="Explore your website: scroll inside it"
+          >
+            <span className="rounded-full bg-ink-950/85 px-3.5 py-1.5 font-display text-[13px] font-semibold text-white shadow-lg">Click to explore the site</span>
+          </button>
+        )}
       </div>
     </div>
   );

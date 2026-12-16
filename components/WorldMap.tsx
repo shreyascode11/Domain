@@ -15,10 +15,10 @@ const REGION: Record<
   (typeof CHAPTERS)[number]["biome"],
   { fill: string; ink: string; label: string }
 > = {
-  meadow: { fill: "#c9d6a0", ink: "#4d6a2c", label: "The Meadow of Elements" },
-  desert: { fill: "#e6c78e", ink: "#8a5a1e", label: "The Tailor's Dunes" },
-  canyon: { fill: "#dba888", ink: "#8a3d22", label: "The Conveyor Canyon" },
-  crystal: { fill: "#b7c8e6", ink: "#3b4f86", label: "The Crystal Reaches" },
+  meadow: { fill: "#143a4a", ink: "#7ee34a", label: "The Meadow of Elements" },
+  desert: { fill: "#3d1c45", ink: "#5fdcff", label: "The Tailor's Dunes" },
+  canyon: { fill: "#3a2148", ink: "#ffad3d", label: "The Conveyor Canyon" },
+  crystal: { fill: "#1d1b52", ink: "#cf9dff", label: "The Crystal Reaches" },
 };
 
 /** Wide chapters (many lessons) get more columns, so no chapter is ever a tall wall of nodes — aim for at most ~7 rows. */
@@ -109,9 +109,14 @@ type Props = {
   currentIndex?: number;
   /** Without onPick, nodes link to /play?level=N. */
   onPick?: (index: number) => void;
+  /**
+   * Let a vertical mouse wheel pan the map sideways. Right for the map
+   * dialog; wrong on a long page, where it traps the reader's scroll.
+   */
+  wheelPans?: boolean;
 };
 
-export function WorldMap({ currentIndex, onPick }: Props) {
+export function WorldMap({ currentIndex, onPick, wheelPans = true }: Props) {
   const progress = useProgressStore((s) => s.levels);
   // Re-render when admin mode turns on: every lock opens.
   useAdminStore((s) => s.admin);
@@ -151,6 +156,7 @@ export function WorldMap({ currentIndex, onPick }: Props) {
       const max = el.scrollWidth - el.clientWidth;
       if (max <= 0 || e.ctrlKey) return;
       const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      if (!horizontal && !wheelPans) return;
       const delta = horizontal ? e.deltaX : e.deltaY;
       if (delta === 0) return;
       const atEnd = delta > 0 ? el.scrollLeft >= max - 1 : el.scrollLeft <= 1;
@@ -184,7 +190,7 @@ export function WorldMap({ currentIndex, onPick }: Props) {
       el.removeEventListener("wheel", onWheel);
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [wheelPans]);
 
   // Open with the current lesson in view rather than always at chapter 1.
   useEffect(() => {
@@ -226,7 +232,7 @@ export function WorldMap({ currentIndex, onPick }: Props) {
   };
 
   return (
-    <div className="relative">
+    <div className="relative overflow-hidden rounded-[22px] border-2 border-ink-700 shadow-[0_6px_0_#0b0a1f,0_28px_60px_-18px_rgba(0,0,0,0.75)]">
       {!edges.start && (
         <button
           type="button"
@@ -257,7 +263,7 @@ export function WorldMap({ currentIndex, onPick }: Props) {
         className="relative w-full cursor-grab select-none overflow-x-auto overscroll-x-contain active:cursor-grabbing"
       >
         <div
-          className="parchment relative overflow-hidden rounded-md p-2"
+          className="star-chart relative overflow-hidden p-2"
           style={{ width: W, maxWidth: "none" }}
         >
           <svg
@@ -279,8 +285,8 @@ export function WorldMap({ currentIndex, onPick }: Props) {
                   y1="0"
                   x2="0"
                   y2="8"
-                  stroke="#6b4e1a"
-                  strokeOpacity="0.16"
+                  stroke="#ffffff"
+                  strokeOpacity="0.05"
                   strokeWidth="1.2"
                 />
               </pattern>
@@ -301,7 +307,7 @@ export function WorldMap({ currentIndex, onPick }: Props) {
               width={W - 16}
               height={H - 16}
               fill="none"
-              stroke="#6b4e1a"
+              stroke="#3d3a7a"
               strokeWidth="3"
             />
             <rect
@@ -310,8 +316,8 @@ export function WorldMap({ currentIndex, onPick }: Props) {
               width={W - 36}
               height={H - 36}
               fill="none"
-              stroke="#6b4e1a"
-              strokeOpacity="0.45"
+              stroke="#5a56a8"
+              strokeOpacity="0.6"
               strokeWidth="1"
               strokeDasharray="6 5"
             />
@@ -354,7 +360,7 @@ export function WorldMap({ currentIndex, onPick }: Props) {
                     fontFamily="var(--font-display)"
                     fontWeight="700"
                     fontSize="16"
-                    fill="#3b2a10"
+                    fill="#ffffff"
                   >
                     {r.label}
                   </text>
@@ -370,7 +376,7 @@ export function WorldMap({ currentIndex, onPick }: Props) {
                   key={`route-${i}`}
                   d={route(s, SPOTS[i + 1])}
                   fill="none"
-                  stroke={done ? "#8a3d0b" : "#6b4e1a"}
+                  stroke={done ? "#ffd23f" : "#8a87c4"}
                   strokeOpacity={done ? 0.9 : sameChapter ? 0.45 : 0.25}
                   strokeWidth={done ? 3 : 2}
                   strokeDasharray={done ? "9 6" : "4 7"}
@@ -447,8 +453,8 @@ export function WorldMap({ currentIndex, onPick }: Props) {
                     cx={s.x}
                     cy={s.y}
                     r={r}
-                    fill={unlocked ? "url(#medal)" : "#8c8474"}
-                    stroke={focus === i ? "#0d5d55" : "#4a3410"}
+                    fill={unlocked ? "url(#medal)" : "#34316e"}
+                    stroke={focus === i ? "#5fdcff" : unlocked ? "#4a3410" : "#1a1944"}
                     strokeWidth={focus === i ? 4 : 2}
                   />
                   <circle
@@ -456,7 +462,7 @@ export function WorldMap({ currentIndex, onPick }: Props) {
                     cy={s.y}
                     r={r - 5}
                     fill={
-                      unlocked ? (p?.gold ? "#fff3c4" : "#f6ecd4") : "#b1a78f"
+                      unlocked ? (p?.gold ? "#fff3c4" : "#f6ecd4") : "#23215a"
                     }
                     stroke="#6b4e1a"
                     strokeWidth="1.2"
@@ -469,12 +475,12 @@ export function WorldMap({ currentIndex, onPick }: Props) {
                         width="12"
                         height="9"
                         rx="1.5"
-                        fill="#5b4f3a"
+                        fill="#8a87c4"
                       />
                       <path
                         d="M2 6 V 4 a 4 4 0 0 1 8 0 V 6"
                         fill="none"
-                        stroke="#5b4f3a"
+                        stroke="#8a87c4"
                         strokeWidth="2"
                       />
                     </g>
@@ -516,7 +522,7 @@ export function WorldMap({ currentIndex, onPick }: Props) {
                           key={k}
                           transform={`translate(${s.x + k * (dense ? 8 : 10)} ${s.y - r - (k === 0 ? 7 : 4)}) scale(${dense ? 0.16 : 0.2})`}
                           d="M0 -22 L 6 -7 L 22 -6 L 9 4 L 14 20 L 0 11 L -14 20 L -9 4 L -22 -6 L -6 -7 Z"
-                          fill={k + 1 < p.stars ? "#ffcf3f" : "#d8cbb0"}
+                          fill={k + 1 < p.stars ? "#ffcf3f" : "#3d3a7a"}
                           stroke="#6b4e1a"
                           strokeWidth="4"
                         />
@@ -531,7 +537,7 @@ export function WorldMap({ currentIndex, onPick }: Props) {
                       textAnchor="middle"
                       fontFamily="var(--font-mono)"
                       fontSize="9"
-                      fill={unlocked ? "#6a4d1e" : "#8c8474"}
+                      fill={unlocked ? "#c9c7f0" : "#7d79c4"}
                     >
                       {concept}
                     </text>
@@ -544,7 +550,7 @@ export function WorldMap({ currentIndex, onPick }: Props) {
                         fontFamily="var(--font-display)"
                         fontWeight="700"
                         fontSize="12.5"
-                        fill={unlocked ? "#3b2a10" : "#7d7160"}
+                        fill={unlocked ? "#ecebff" : "#8a87c4"}
                       >
                         {level.title.length > 22
                           ? level.title.slice(0, 21) + "…"
@@ -556,7 +562,7 @@ export function WorldMap({ currentIndex, onPick }: Props) {
                         textAnchor={labelLeft ? "end" : "start"}
                         fontFamily="var(--font-mono)"
                         fontSize="10.5"
-                        fill={unlocked ? "#8a3d0b" : "#8c8474"}
+                        fill={unlocked ? "#8be9ff" : "#7d79c4"}
                       >
                         {level.concept}
                       </text>
@@ -576,7 +582,7 @@ export function WorldMap({ currentIndex, onPick }: Props) {
                       </svg>
                       <path
                         d={`M${s.x - 4} ${s.y - r - 5} L ${s.x} ${s.y - r + 1} L ${s.x + 4} ${s.y - r - 5}`}
-                        fill="#8a3d0b"
+                        fill="#ffd23f"
                       />
                     </g>
                   )}
