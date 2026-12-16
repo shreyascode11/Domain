@@ -29,6 +29,8 @@ type Particle = {
 const DUST = new THREE.Color("#efe3c8");
 const POOF = [new THREE.Color("#b6fff3"), new THREE.Color("#ffffff"), new THREE.Color("#5eead4")];
 const CONFETTI = ["#ffd166", "#ef476f", "#06d6a0", "#118ab2", "#f78c6b", "#c77dff"].map((c) => new THREE.Color(c));
+const ICE = [new THREE.Color("#8be9ff"), new THREE.Color("#e6fbff"), new THREE.Color("#5fdcff")];
+const GEM = [new THREE.Color("#5fdcff"), new THREE.Color("#c084fc"), new THREE.Color("#fff3c4")];
 const GOLD = [new THREE.Color("#ffd98a"), new THREE.Color("#fff3c4"), new THREE.Color("#ffb703")];
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -118,6 +120,24 @@ export function Effects() {
         case "confetti":
           for (let i = 0; i < n(140); i++) {
             flake(pick(CONFETTI), { x: e.x + rand(-0.4, 0.4), y: e.y + rand(0.2, 0.8), z: rand(-0.4, 0.4), vx: rand(-4, 4), vy: rand(4.5, 9.5), vz: rand(-2.2, 2.2), max: rand(1.6, 2.6), size: rand(0.07, 0.12), gravity: -9, drag: 0.9, spin: rand(-12, 12), fade: false });
+          }
+          break;
+        case "freeze":
+          // A ring of ice-blue sparks snaps inward around Dom.
+          for (let i = 0; i < n(28); i++) {
+            const a = (i / 28) * Math.PI * 2;
+            flake(pick(ICE), { x: e.x + Math.cos(a) * 0.9, y: e.y + 0.55 + Math.sin(a) * 0.9, z: rand(-0.2, 0.2), vx: -Math.cos(a) * 2.2, vy: -Math.sin(a) * 2.2, vz: 0, max: 0.4, size: rand(0.04, 0.07), gravity: 0, drag: 2, spin: rand(-8, 8), fade: true });
+          }
+          break;
+        case "thaw":
+          for (let i = 0; i < n(20); i++) {
+            const a = (i / 20) * Math.PI * 2;
+            flake(pick(ICE), { x: e.x, y: e.y + 0.55, z: rand(-0.2, 0.2), vx: Math.cos(a) * 2.6, vy: Math.sin(a) * 2.6, vz: 0, max: 0.45, size: rand(0.04, 0.07), gravity: 0, drag: 3, spin: rand(-8, 8), fade: true });
+          }
+          break;
+        case "gem":
+          for (let i = 0; i < n(26); i++) {
+            flake(pick(GEM), { x: e.x + rand(-0.15, 0.15), y: e.y + rand(-0.1, 0.1), z: rand(-0.2, 0.2), vx: rand(-2.2, 2.2), vy: rand(1, 4), vz: rand(-1, 1), max: rand(0.5, 0.9), size: rand(0.04, 0.08), gravity: -6, drag: 1.2, spin: rand(-10, 10), fade: true });
           }
           break;
         case "beacon":

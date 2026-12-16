@@ -199,8 +199,9 @@ function ControlsCoach({ typing }: { typing: boolean }) {
 
   if (typing) {
     return (
-      <div className="panel-soft flex items-center gap-2 px-3 py-1.5 text-[12.5px] text-teal-300">
-        Typing in the editor. Press <span className="keycap">Esc</span> to control Dom again.
+      <div className="panel-soft flex items-center gap-2 border-teal-400/50! px-3 py-1.5 text-[12.5px] text-teal-300">
+        <span className="hud-label text-[11px] text-white">⏸ Time stopped</span>
+        Dom waits while you code — even mid-jump. Press <span className="keycap">Esc</span> to let time run.
       </div>
     );
   }
@@ -303,6 +304,7 @@ export function Hud({ typing }: { typing: boolean }) {
         </div>
       )}
 
+      {typing && playing && <div className="time-stop pointer-events-none absolute inset-0 rounded-[inherit]" aria-hidden />}
       <GuideBubble />
       <PathOpenToast />
       <FakeGoalToast />

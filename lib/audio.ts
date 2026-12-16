@@ -314,6 +314,46 @@ class SoundEngine {
     });
   }
 
+  /** Time stops (a falling shimmer) or starts again (a rising one). */
+  public timeStop(stopping: boolean) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(stopping ? 1200 : 300, t);
+    osc.frequency.exponentialRampToValueAtTime(stopping ? 300 : 1200, t + 0.25);
+    gain.gain.setValueAtTime(0.06, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.3);
+  }
+
+  /** Picking up a code gem: a bright two-note sparkle. */
+  public gem() {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    [1318.5, 1975.5].forEach((freq, i) => {
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime + i * 0.07;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.09, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.25);
+    });
+  }
+
   /** One star landing on the debrief; each star rings a step higher. */
   public star(index: number) {
     if (this.muted) return;

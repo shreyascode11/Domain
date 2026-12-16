@@ -843,6 +843,17 @@ button.code-chip-action:active {
   animation: xp-pop 420ms var(--ease-spring) both;
 }
 
+/* Time stopped while you code: a frosty rim around the world. */
+@keyframes time-stop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.time-stop {
+  box-shadow: inset 0 0 0 3px rgba(95, 220, 255, 0.55), inset 0 0 70px rgba(95, 220, 255, 0.28);
+  background: radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(140, 230, 255, 0.14));
+  animation: time-stop-in 220ms ease-out both;
+}
+
 /* Stars stamp in one after another. */
 @keyframes star-in {
   0% { transform: scale(0) rotate(-40deg); opacity: 0; }

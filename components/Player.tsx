@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { useKeyboardControls, type ControlState } from "@/hooks/useKeyboardControls";
+import { isTypingTarget, useKeyboardControls, type ControlState } from "@/hooks/useKeyboardControls";
 import { WORLD } from "@/lib/constants";
 import { useLevelStore } from "@/lib/store";
 import type { WorldObject } from "@/lib/layout";
@@ -58,6 +58,8 @@ export function Player() {
   /** A renamed "goal" Dom is standing on, so it's announced once per landing. */
   const fakeGoalKey = useRef<string | null>(null);
   const reach = useRef({ revision: -1, open: false, openSince: 0 });
+  /** Time stops while you type: Dom hangs where he is until you leave the editor. */
+  const frozen = useRef(false);
   const shakeOffset = useRef(new THREE.Vector3());
 
   const cam = useRef({
@@ -143,8 +145,18 @@ export function Player() {
     const move = ((keys.right ? 1 : 0) - (keys.left ? 1 : 0)) as -1 | 0 | 1;
     if (move !== 0 && s.phase === "playing") s.noteMoved();
 
+    // Time stop: while the editor has focus, Dom's physics pause. Jump,
+    // click into the code mid-air, write the floor — then Esc, and land on it.
+    const freeze = s.phase === "playing" && !s.celebrating && isTypingTarget(document.activeElement);
+    if (freeze !== frozen.current) {
+      frozen.current = freeze;
+      sound.timeStop(freeze);
+      fx.emit({ kind: freeze ? "freeze" : "thaw", x: b.x, y: b.y });
+    }
+
     // Fixed sub-steps: deterministic, and no tunnelling through thin slabs.
-    accumulator.current = Math.min(accumulator.current + rawDelta, 0.1);
+    accumulator.current = freeze ? 0 : Math.min(accumulator.current + rawDelta, 0.1);
+    if (freeze) pendingJump.current = false;
     const m = motion.current;
     while (accumulator.current >= SUBSTEP) {
       accumulator.current -= SUBSTEP;
@@ -168,11 +180,11 @@ export function Player() {
     }
     m.sinceJump += rawDelta;
     m.sinceLand += rawDelta;
-    m.vx = b.vx;
-    m.vy = b.vy;
+    m.vx = freeze ? 0 : b.vx;
+    m.vy = freeze ? 0 : b.vy;
     m.grounded = b.grounded;
     m.facing = b.facing;
-    if (b.grounded && Math.abs(b.vx) > 0.4) sound.step();
+    if (!freeze && b.grounded && Math.abs(b.vx) > 0.4) sound.step();
 
     if (b.y < WORLD.respawnY) {
       if (s.phase === "playing") {

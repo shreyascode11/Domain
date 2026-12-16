@@ -3,7 +3,7 @@
  * frame loop) can ask for dust or confetti without knowing how it's drawn.
  */
 
-export type FxKind = "dust" | "land" | "poof" | "confetti" | "beacon";
+export type FxKind = "dust" | "land" | "poof" | "confetti" | "beacon" | "freeze" | "thaw" | "gem";
 export type FxEvent = { kind: FxKind; x: number; y: number; strength?: number };
 
 type Listener = (e: FxEvent) => void;
