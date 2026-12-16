@@ -143,6 +143,34 @@ function PathOpenToast() {
   );
 }
 
+/** Standing on a ledge that was renamed into a goal: explain why it doesn't count. */
+function FakeGoalToast() {
+  const token = useLevelStore((s) => s.fakeGoalToken);
+  const edit = useLevelStore((s) => FILE_LABEL[LEVELS[s.levelIndex].edit]);
+  const [hiddenToken, setHiddenToken] = useState(0);
+  useEffect(() => {
+    if (!token) return;
+    const t = setTimeout(() => setHiddenToken(token), 4200);
+    return () => clearTimeout(t);
+  }, [token]);
+  if (!token || token === hiddenToken) return null;
+  return (
+    <div role="status" key={token} className="path-open pointer-events-none absolute left-1/2 top-[26%] w-[min(440px,92%)] -translate-x-1/2">
+      <div className="panel flex items-center gap-3 border-ember-400/60! px-4 py-3">
+        <span className="text-2xl" aria-hidden>
+          🙃
+        </span>
+        <div>
+          <div className="hud-label text-[11px] text-ember-300">Nice try!</div>
+          <div className="font-display text-[15.5px] font-semibold leading-snug text-white">
+            That isn&apos;t the real goal. Keep the level&apos;s own <code className="code-chip">start</code> and <code className="code-chip">goal</code> as they are — change the {edit} to build the way there.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** A brief flash when Dom falls off the world. */
 function FallFlash() {
   const token = useLevelStore((s) => s.fallToken);
@@ -279,6 +307,7 @@ export function Hud({ typing }: { typing: boolean }) {
 
       <GuideBubble />
       <PathOpenToast />
+      <FakeGoalToast />
       <LevelClear />
       <FallFlash />
     </div>

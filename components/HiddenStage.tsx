@@ -12,6 +12,8 @@ import { RENDER_DEBOUNCE_MS, STAGE_WIDTH, STAGE_HEIGHT } from "@/lib/constants";
 import { LEVELS } from "@/lib/levels";
 import { sound } from "@/lib/audio";
 
+const signature = (el: Element) => `${el.tagName}:${(el.textContent ?? "").trim()}`;
+
 // A minimal, honest reset: kill the default body margin so (0,0) in the
 // document matches (0,0) of the stage, and give the document a fixed
 // viewport so the px -> world-unit mapping is exact. Nothing here changes
@@ -64,6 +66,8 @@ export function HiddenStage({ visible, scale = 1 }: { visible: boolean; scale?: 
   const frame = useRef<number | null>(null);
   const observer = useRef<MutationObserver | null>(null);
   const interactionListenersDoc = useRef<Document | null>(null);
+  /** The level's own goal, as it was when the level loaded: "TAG:text". */
+  const goalSignature = useRef<string | null>(null);
 
   // The page is server-rendered, so the iframe's srcdoc can finish loading
   // before React attaches onLoad. Check for an already-loaded document too.
@@ -85,11 +89,25 @@ export function HiddenStage({ visible, scale = 1 }: { visible: boolean; scale?: 
     const elements = new Map<string, Element>();
     const boxes = measureDocument(doc, parseCss(store.appliedCss).rules, elements);
     setStage(doc, elements);
+    store.setLedgesIntact(ledgesIntact(doc));
     const before = store.worldRevision;
     store.setWorld(boxesToWorldObjects(boxes, STAGE_WIDTH, STAGE_HEIGHT), store.levelLoadToken);
     // Keep measuring while a CSS transition or animation is moving things.
     if (doc.getAnimations().length > 0) scheduleMeasure();
     return useLevelStore.getState().worldRevision !== before;
+  };
+
+  /**
+   * Exactly one start and one goal, not the same element, and the goal is
+   * still the level's own (same tag and text). Every level is built this
+   * way, so a real solution never trips it; renaming a stone or the start
+   * "goal" does.
+   */
+  const ledgesIntact = (doc: Document) => {
+    const starts = doc.querySelectorAll(".start");
+    const goals = doc.querySelectorAll(".goal");
+    if (starts.length !== 1 || goals.length !== 1 || starts[0] === goals[0]) return false;
+    return goalSignature.current === null || signature(goals[0]) === goalSignature.current;
   };
 
   const scheduleMeasure = () => {
@@ -175,6 +193,8 @@ export function HiddenStage({ visible, scale = 1 }: { visible: boolean; scale?: 
     styleEl.textContent = store.css;
     rebuildBody(store.html, level.js ?? "");
     lastRun.current = store.jsRunToken;
+    const goal = doc.querySelector(".goal");
+    goalSignature.current = goal ? signature(goal) : null;
     measure();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, levelLoadToken]);

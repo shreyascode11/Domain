@@ -55,6 +55,8 @@ export function Player() {
   const accumulator = useRef(0);
   const clock = useRef(0);
   const celebration = useRef<{ token: number; since: number } | null>(null);
+  /** A renamed "goal" Dom is standing on, so it's announced once per landing. */
+  const fakeGoalKey = useRef<string | null>(null);
   const reach = useRef({ revision: -1, open: false, openSince: 0 });
   const shakeOffset = useRef(new THREE.Vector3());
 
@@ -118,7 +120,7 @@ export function Player() {
       reach.current.revision = s.worldRevision;
       if (!open && s.pathOpen !== false) s.setPathOpen(false, false);
     }
-    if (reach.current.open && s.pathOpen === false && s.phase === "playing" && clock.current - reach.current.openSince >= PATH_SETTLE_SECONDS) {
+    if (reach.current.open && s.ledgesIntact && s.pathOpen === false && s.phase === "playing" && clock.current - reach.current.openSince >= PATH_SETTLE_SECONDS) {
       s.setPathOpen(true, true);
       sound.pathOpen();
       const goal = solids.find((o) => o.isGoal);
@@ -186,10 +188,18 @@ export function Player() {
     const now = body.current;
     group.current?.position.set(now.x, now.y, 0);
 
+    if (fakeGoalKey.current && now.groundKey !== fakeGoalKey.current) fakeGoalKey.current = null;
     // Standing on the goal: celebrate for a moment, then show the debrief.
     if (s.phase === "playing" && !s.celebrating && now.grounded && now.groundKey) {
       const goal = solids.find((o) => o.key === now.groundKey);
-      if (goal?.isGoal) {
+      if (goal?.isGoal && !s.ledgesIntact) {
+        // Renamed into a goal: say so once per landing, don't count it.
+        if (fakeGoalKey.current !== goal.key) {
+          fakeGoalKey.current = goal.key;
+          s.noteFakeGoal();
+          sound.error();
+        }
+      } else if (goal?.isGoal) {
         s.beginCelebration();
         celebration.current = { token: s.levelLoadToken, since: clock.current };
         sound.goal();

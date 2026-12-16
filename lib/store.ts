@@ -280,6 +280,15 @@ type LevelState = {
   /** Bumped when an edit turns a blocked layout into a crossable one. */
   pathOpenToken: number;
   setPathOpen: (open: boolean, announce: boolean) => void;
+  /**
+   * Are the level's own start and goal ledges still the start and goal?
+   * Only then does standing on a goal count (no renaming a stone "goal").
+   */
+  ledgesIntact: boolean;
+  setLedgesIntact: (intact: boolean) => void;
+  /** Bumped when Dom stands on a ledge that was turned into a fake goal. */
+  fakeGoalToken: number;
+  noteFakeGoal: () => void;
 
   selectedKey: string | null;
   select: (key: string | null) => void;
@@ -386,6 +395,7 @@ export const useLevelStore = create<LevelState>((set, get) => ({
       falls: 0,
       celebrating: false,
       pathOpen: null,
+      ledgesIntact: true,
       guideDismissed: false,
       flatten: false,
       selectedKey: null,
@@ -414,6 +424,7 @@ export const useLevelStore = create<LevelState>((set, get) => ({
       falls: 0,
       celebrating: false,
       pathOpen: null,
+      ledgesIntact: true,
       selectedKey: null,
     }));
   },
@@ -456,6 +467,10 @@ export const useLevelStore = create<LevelState>((set, get) => ({
   pathOpen: null,
   pathOpenToken: 0,
   setPathOpen: (open, announce) => set((s) => ({ pathOpen: open, pathOpenToken: announce ? s.pathOpenToken + 1 : s.pathOpenToken })),
+  ledgesIntact: true,
+  setLedgesIntact: (ledgesIntact) => set((s) => (s.ledgesIntact === ledgesIntact ? s : { ledgesIntact })),
+  fakeGoalToken: 0,
+  noteFakeGoal: () => set((s) => ({ fakeGoalToken: s.fakeGoalToken + 1 })),
   guideDismissed: false,
   dismissGuide: () => set({ guideDismissed: true }),
 
