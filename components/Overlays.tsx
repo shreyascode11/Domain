@@ -6,7 +6,7 @@ import { useLevelStore, useProgressStore, type Change } from "@/lib/store";
 import { CHAPTERS, LEVELS, chapterOf, levelsIn } from "@/lib/levels";
 import { Code } from "./Code";
 import { DomFace, GuidePortrait, Seal } from "./Emblems";
-import { IconArrow, IconCheck, IconFlame, IconSite, IconX } from "./Icons";
+import { IconArrow, IconCheck, IconFlame, IconGem, IconSite, IconX } from "./Icons";
 import { rankFor } from "@/lib/ranks";
 import { sound } from "@/lib/audio";
 import { WorldMap } from "./WorldMap";
@@ -342,6 +342,15 @@ export function DebriefOverlay() {
                 {result.stars === 3 ? "No hints needed — perfect!" : `Solve it with ${result.stars === 2 ? "no" : "fewer"} hints for ${result.stars === 2 ? "3" : "more"} stars`}
               </span>
             </div>
+            {result.gems.total > 0 && (
+              <div className="mt-1 flex items-center gap-1.5 text-[12.5px] font-semibold text-ink-400">
+                <IconGem size={14} className="text-teal-300" />
+                <b className="text-teal-300">
+                  {result.gems.collected}/{result.gems.total}
+                </b>{" "}
+                code gems {result.gems.collected === result.gems.total ? "— you collected every block your code built!" : "— one waits on every block your code made or moved"}
+              </div>
+            )}
             <div className="hud-label mt-1 text-[12px]">
               {result.gold ? (
                 <span className="text-gold-300">Gold seal earned</span>

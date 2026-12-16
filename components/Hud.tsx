@@ -6,7 +6,7 @@ import { Stars } from "./Stars";
 import { HINT_RUNGS, LEVELS, chapterOf, levelsIn } from "@/lib/levels";
 import { Code } from "./Code";
 import { GuidePortrait } from "./Emblems";
-import { IconCube, IconLayers, IconReset, IconRespawn, IconSide } from "./Icons";
+import { IconCube, IconGem, IconLayers, IconReset, IconRespawn, IconSide } from "./Icons";
 import { SUBJECT_COLOR } from "@/lib/theme";
 
 /** After a mouse click, hand focus back so the keyboard drives the player. */
@@ -247,6 +247,8 @@ export function Hud({ typing }: { typing: boolean }) {
   const toggleView = useLevelStore((s) => s.toggleView);
   const levelIndex = useLevelStore((s) => s.levelIndex);
   const falls = useLevelStore((s) => s.falls);
+  const gemTotal = useLevelStore((s) => s.gemTotal);
+  const gemsGot = useLevelStore((s) => s.gemsCollected.length);
   const level = LEVELS[levelIndex];
   const chapter = chapterOf(level);
   const playing = phase === "playing";
@@ -263,6 +265,11 @@ export function Hud({ typing }: { typing: boolean }) {
               Level {level.number}/{levelsIn(chapter.number).length}
             </span>
             {falls > 0 && <span className="rounded-full bg-blood-400/15 px-2 py-0.5 text-blood-400">Falls {falls}</span>}
+            {gemTotal > 0 && (
+              <span className="flex items-center gap-1 rounded-full bg-teal-400/15 px-2 py-0.5 text-teal-300" title="Code gems: one on every block your edit made or moved. Walk into them!">
+                <IconGem size={12} /> {Math.min(gemsGot, gemTotal)}/{gemTotal}
+              </span>
+            )}
           </div>
           <div className="mt-1 font-display text-[19px] font-bold leading-tight text-white">{level.title}</div>
           <div className="mt-1 text-[13.5px] font-semibold leading-snug text-ink-200">

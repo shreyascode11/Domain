@@ -13,6 +13,7 @@ import { SCALE, STAGE_HEIGHT, STAGE_WIDTH } from "@/lib/constants";
 import { Platform } from "./Platform";
 import { Player } from "./Player";
 import { Effects } from "./Effects";
+import { CodeGems } from "./CodeGems";
 
 function seeded(n: number) {
   const x = Math.sin(n * 91.3 + 17.7) * 43758.5453;
@@ -353,6 +354,7 @@ export function Scene3D() {
       ))}
 
       <Player />
+      <CodeGems />
       <Effects />
 
       <EffectComposer multisampling={0}>

@@ -17,6 +17,8 @@ export type Change =
 export type LevelResult = {
   gold: boolean;
   stars: number;
+  /** Code gems picked up on the way, out of how many your edit made. */
+  gems: { collected: number; total: number };
   assisted: boolean;
   note?: string;
   changes: Change[];
@@ -299,6 +301,11 @@ type LevelState = {
   /** Bumped when Dom stands on a ledge that was turned into a fake goal. */
   fakeGoalToken: number;
   noteFakeGoal: () => void;
+  /** Code gems: one on every block your edit made or moved. */
+  gemTotal: number;
+  gemsCollected: string[];
+  setGemTotal: (n: number) => void;
+  collectGem: (key: string) => void;
 
   selectedKey: string | null;
   select: (key: string | null) => void;
@@ -406,6 +413,8 @@ export const useLevelStore = create<LevelState>((set, get) => ({
       celebrating: false,
       pathOpen: null,
       ledgesIntact: true,
+      gemTotal: 0,
+      gemsCollected: [],
       guideDismissed: false,
       flatten: false,
       selectedKey: null,
@@ -435,6 +444,8 @@ export const useLevelStore = create<LevelState>((set, get) => ({
       celebrating: false,
       pathOpen: null,
       ledgesIntact: true,
+      gemTotal: 0,
+      gemsCollected: [],
       selectedKey: null,
     }));
   },
@@ -452,7 +463,7 @@ export const useLevelStore = create<LevelState>((set, get) => ({
     const gold = rubric.gold && !assisted;
     const stars = starsFor(s.hintRung);
     const award = useProgressStore.getState().record(level.id, { completed: true, gold, assisted, stars });
-    const result: LevelResult = { gold, stars, assisted, note: rubric.note, changes, ...award };
+    const result: LevelResult = { gold, stars, gems: { collected: s.gemsCollected.length, total: Math.max(s.gemTotal, s.gemsCollected.length) }, assisted, note: rubric.note, changes, ...award };
     set({ phase: "debrief", result, selectedKey: null, flatten: false, celebrating: false });
   },
 
@@ -482,6 +493,10 @@ export const useLevelStore = create<LevelState>((set, get) => ({
   setLedgesIntact: (ledgesIntact) => set((s) => (s.ledgesIntact === ledgesIntact ? s : { ledgesIntact })),
   fakeGoalToken: 0,
   noteFakeGoal: () => set((s) => ({ fakeGoalToken: s.fakeGoalToken + 1 })),
+  gemTotal: 0,
+  gemsCollected: [],
+  setGemTotal: (gemTotal) => set((s) => (s.gemTotal === gemTotal ? s : { gemTotal })),
+  collectGem: (key) => set((s) => (s.gemsCollected.includes(key) ? s : { gemsCollected: [...s.gemsCollected, key] })),
   guideDismissed: false,
   dismissGuide: () => set({ guideDismissed: true }),
 

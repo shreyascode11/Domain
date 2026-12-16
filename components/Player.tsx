@@ -32,6 +32,9 @@ const VIEWS: Record<"3d" | "side", { yaw: number; pitch: number }> = {
   side: { yaw: 0, pitch: 0.03 },
 };
 
+/** Where Dom is right now, for things in the world that react to him (code gems). */
+export const domPos = { x: 0, feet: -50, token: -1 };
+
 type BotInput = (s: { x: number; feet: number; grounded: boolean; objects: WorldObject[] }) => Partial<ControlState>;
 
 /**
@@ -199,6 +202,9 @@ export function Player() {
 
     const now = body.current;
     group.current?.position.set(now.x, now.y, 0);
+    domPos.x = now.x;
+    domPos.feet = now.y;
+    domPos.token = s.levelLoadToken;
 
     if (fakeGoalKey.current && now.groundKey !== fakeGoalKey.current) fakeGoalKey.current = null;
     // Standing on the goal: celebrate for a moment, then show the debrief.
