@@ -36,14 +36,14 @@ function GuideBubble() {
 
   useEffect(() => {
     if (phase !== "playing") return;
-    const t = setTimeout(() => setStuckKey(attemptKey), 75_000);
+    const t = setTimeout(() => setStuckKey(attemptKey), 40_000);
     return () => clearTimeout(t);
   }, [phase, attemptKey]);
 
   if (phase !== "playing") return null;
 
   const rung = showingRung !== null && showingRung < hintRung ? showingRung : null;
-  const offer = !dismissed && hintRung === 0 && (falls >= 3 || stuckForAWhile);
+  const offer = !dismissed && hintRung === 0 && (falls >= 2 || stuckForAWhile);
   if (rung === null && !offer) return null;
 
   return (
@@ -56,7 +56,7 @@ function GuideBubble() {
             <Code text={level.hints[rung]} />
           ) : (
             <>
-              {falls >= 3 ? "Jumping harder won't help — the page itself has to change. " : ""}
+              {falls >= 2 ? "Jumping harder won't help — the page itself has to change. " : ""}
               The world only changes when the {FILE_LABEL[level.edit]} does. Want a nudge?
             </>
           )}
@@ -65,12 +65,12 @@ function GuideBubble() {
               <>
                 <button
                   onClick={clicked(() => {
-                    setTab("learn");
+                    setTab(level.edit);
                     setShowingRung(null);
                   })}
                   className="btn btn-ghost btn-sm"
                 >
-                  More hints in Learn
+                  More hints by your code
                 </button>
                 <button onClick={clicked(() => setShowingRung(null))} className="btn btn-sm text-ink-300 hover:text-ink-100">
                   Close
