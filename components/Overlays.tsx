@@ -12,13 +12,15 @@ import { sound } from "@/lib/audio";
 import { WorldMap } from "./WorldMap";
 import { SiteGrowth } from "./SiteBuild";
 import { SITE_NAME, SITE_STEPS } from "@/lib/site";
+import { Stars } from "./Stars";
 
 const FILE_LABEL = { html: "HTML", css: "CSS", js: "JavaScript" } as const;
 
 function Dialog({ label, children, width = "max-w-xl" }: { label: string; children: ReactNode; width?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    ref.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    // Don't scroll to the button: long dialogs should open at their top, where the news is.
+    ref.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus({ preventScroll: true });
   }, []);
   return (
     <div className="absolute inset-0 z-20 flex overflow-y-auto bg-ink-950/70 p-4 backdrop-blur-[4px]">
@@ -334,6 +336,12 @@ export function DebriefOverlay() {
           <div>
             <div className="hud-label text-[13px] text-jade-400">Level complete!</div>
             <h2 className="title-inscription text-[34px] leading-tight">{level.title}</h2>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Stars earned={result.stars} size={20} />
+              <span className="text-[12.5px] font-semibold text-ink-400">
+                {result.stars === 3 ? "No hints needed — perfect!" : `Solve it with ${result.stars === 2 ? "no" : "fewer"} hints for ${result.stars === 2 ? "3" : "more"} stars`}
+              </span>
+            </div>
             <div className="hud-label mt-1 text-[12px]">
               {result.gold ? (
                 <span className="text-gold-300">Gold seal earned</span>
@@ -391,7 +399,7 @@ export function DebriefOverlay() {
 
         <blockquote className="mt-5 text-center font-serif text-[17px] italic text-gold-200/90">{level.debrief.fableLine}</blockquote>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="sticky bottom-0 z-10 -mx-7 -mb-6 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-b-[20px] border-t-2 border-ink-800 bg-ink-900/95 px-7 py-4 backdrop-blur">
           <button className="btn btn-ghost btn-sm" onClick={replay}>
             Replay lesson
           </button>

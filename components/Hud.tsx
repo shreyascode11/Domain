@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
-import { useLevelStore, useProgressStore } from "@/lib/store";
+import { starsFor, useLevelStore, useProgressStore } from "@/lib/store";
+import { Stars } from "./Stars";
 import { HINT_RUNGS, LEVELS, chapterOf, levelsIn } from "@/lib/levels";
 import { Code } from "./Code";
 import { GuidePortrait } from "./Emblems";
-import { IconCube, IconLayers, IconReset, IconRespawn, IconSide, IconStar } from "./Icons";
+import { IconCube, IconLayers, IconReset, IconRespawn, IconSide } from "./Icons";
 import { SUBJECT_COLOR } from "@/lib/theme";
 
 /** After a mouse click, hand focus back so the keyboard drives the player. */
@@ -103,15 +104,12 @@ function GuideBubble() {
 function LevelClear() {
   const celebrating = useLevelStore((s) => s.celebrating);
   const concept = useLevelStore((s) => LEVELS[s.levelIndex].concept);
+  const stars = useLevelStore((s) => starsFor(s.hintRung));
   if (!celebrating) return null;
   return (
     <div role="status" className="pointer-events-none absolute inset-x-0 top-[28%] flex justify-center">
       <div className="level-clear text-center">
-        <div className="flex justify-center gap-2 text-gold-300 drop-shadow-[0_3px_0_#7a3d00]">
-          <IconStar size={30} />
-          <IconStar size={42} className="-mt-3" />
-          <IconStar size={30} />
-        </div>
+        <Stars earned={stars} size={34} animate chime delay={150} />
         <div className="title-inscription text-6xl sm:text-7xl">Level clear!</div>
         <div className="mt-2 inline-block rounded-full bg-ink-950/70 px-3 py-1 font-mono text-[13px] font-bold text-teal-300">{concept}</div>
       </div>

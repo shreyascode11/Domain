@@ -16,6 +16,7 @@ export type Change =
 
 export type LevelResult = {
   gold: boolean;
+  stars: number;
   assisted: boolean;
   note?: string;
   changes: Change[];
@@ -30,7 +31,11 @@ export type LevelResult = {
   streakGrew: boolean;
 };
 
-export type LevelProgress = { completed: boolean; gold: boolean; assisted: boolean };
+/** 1–3 stars: three for solving it without hints, fewer the more hints you open. */
+export type LevelProgress = { completed: boolean; gold: boolean; assisted: boolean; stars: number };
+
+/** Stars for a clear, from how many hint rungs were opened. */
+export const starsFor = (hintRung: number) => (hintRung === 0 ? 3 : hintRung <= 2 ? 2 : 1);
 
 /* ------------------------------------------------------------------ */
 /* Saved progress (localStorage). Hydrated explicitly on mount, so the  */
@@ -83,6 +88,7 @@ export const useProgressStore = create<ProgressState>()(
               // Keep the best result you've ever had on a level.
               gold: result.gold || !!prev?.gold,
               assisted: prev ? prev.assisted && result.assisted : result.assisted,
+              stars: Math.max(prev?.stars ?? 0, result.stars),
             },
           },
         });
@@ -124,7 +130,11 @@ export function sanitizeProgress(raw: unknown): Pick<ProgressState, "levels" | "
   if (isRecord(s.levels)) {
     for (const [id, v] of Object.entries(s.levels)) {
       if (!KNOWN_LEVEL_IDS.has(id) || !isRecord(v)) continue;
-      levels[id] = { completed: v.completed === true, gold: v.gold === true && v.completed === true, assisted: v.assisted === true };
+      const completed = v.completed === true;
+      const assisted = v.assisted === true;
+      // Saves from before stars existed: assume the middle unless the answer was used.
+      const stars = !completed ? 0 : typeof v.stars === "number" && [1, 2, 3].includes(v.stars) ? v.stars : assisted ? 1 : 2;
+      levels[id] = { completed, gold: v.gold === true && completed, assisted, stars };
     }
   }
   const seenChapterIntro: Record<number, boolean> = {};
@@ -440,8 +450,9 @@ export const useLevelStore = create<LevelState>((set, get) => ({
         ? diffCss(level.css, s.appliedCss).map((c) => ({ kind: "css" as const, ...c }))
         : lineChanges(level.edit, level.edit === "html" ? level.html : level.js ?? "", level.edit === "html" ? s.appliedHtml : s.ranJs);
     const gold = rubric.gold && !assisted;
-    const award = useProgressStore.getState().record(level.id, { completed: true, gold, assisted });
-    const result: LevelResult = { gold, assisted, note: rubric.note, changes, ...award };
+    const stars = starsFor(s.hintRung);
+    const award = useProgressStore.getState().record(level.id, { completed: true, gold, assisted, stars });
+    const result: LevelResult = { gold, stars, assisted, note: rubric.note, changes, ...award };
     set({ phase: "debrief", result, selectedKey: null, flatten: false, celebrating: false });
   },
 

@@ -387,7 +387,7 @@ export function WorldMap({ currentIndex, onPick }: Props) {
               const p = progress[level.id];
               const isCurrent = i === currentIndex;
               const labelLeft = s.x > b.x0 + b.width / 2;
-              const label = `${level.title} — ${level.concept}${!unlocked ? " (locked)" : p?.gold ? " (gold seal)" : p?.completed ? " (complete)" : ""}`;
+              const label = `${level.title} — ${level.concept}${!unlocked ? " (locked)" : p?.completed ? ` (${p.stars} of 3 stars${p.gold ? ", gold seal" : ""})` : ""}`;
               const r = dense ? 12 : 16;
               const concept =
                 level.concept.length > 16
@@ -507,6 +507,21 @@ export function WorldMap({ currentIndex, onPick }: Props) {
                     >
                       {level.number}
                     </text>
+                  )}
+
+                  {p?.completed && (
+                    <g aria-hidden>
+                      {[-1, 0, 1].map((k) => (
+                        <path
+                          key={k}
+                          transform={`translate(${s.x + k * (dense ? 8 : 10)} ${s.y - r - (k === 0 ? 7 : 4)}) scale(${dense ? 0.16 : 0.2})`}
+                          d="M0 -22 L 6 -7 L 22 -6 L 9 4 L 14 20 L 0 11 L -14 20 L -9 4 L -22 -6 L -6 -7 Z"
+                          fill={k + 1 < p.stars ? "#ffcf3f" : "#d8cbb0"}
+                          stroke="#6b4e1a"
+                          strokeWidth="4"
+                        />
+                      ))}
+                    </g>
                   )}
 
                   {dense ? (

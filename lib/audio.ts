@@ -314,6 +314,27 @@ class SoundEngine {
     });
   }
 
+  /** One star landing on the debrief; each star rings a step higher. */
+  public star(index: number) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    [0, 7].forEach((semi, j) => {
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = j ? "sine" : "triangle";
+      osc.frequency.setValueAtTime(880 * 2 ** ((index * 4 + semi) / 12), t);
+      gain.gain.setValueAtTime(j ? 0.05 : 0.11, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.45);
+    });
+  }
+
   /** Button / UI click */
   public click() {
     if (this.muted) return;
