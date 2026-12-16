@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useLevelStore, useProgressStore, type Change } from "@/lib/store";
 import { CHAPTERS, LEVELS, chapterOf, levelsIn } from "@/lib/levels";
 import { Code } from "./Code";
-import { DomFace, Seal } from "./Emblems";
+import { DomFace, GuidePortrait, Seal } from "./Emblems";
 import { IconArrow, IconCheck, IconFlame, IconSite, IconX } from "./Icons";
 import { rankFor } from "@/lib/ranks";
 import { sound } from "@/lib/audio";
@@ -63,6 +63,7 @@ export function IntroOverlay() {
   const seen = useProgressStore((s) => s.seenChapterIntro[chapter.number]);
   const markSeen = useProgressStore((s) => s.markChapterIntroSeen);
   const [fableRead, setFableRead] = useState(false);
+  const firstTime = useProgressStore((s) => !Object.values(s.levels).some((l) => l.completed));
   const showFable = level.number === 1 && !seen && !fableRead;
 
   if (showFable) {
@@ -108,73 +109,80 @@ export function IntroOverlay() {
 
   return (
     <Dialog label={`Lesson ${level.number}: ${level.title}`}>
-      <div className="panel px-7 py-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <Eyebrow>
-              {chapter.subject} · Lesson {level.number} of {levelsIn(chapter.number).length} · <span className="font-mono normal-case tracking-normal text-teal-300">{level.concept}</span>
-            </Eyebrow>
-            <h2 className="title-inscription mt-1.5 text-[34px] leading-tight">{level.title}</h2>
+      <div className="panel overflow-hidden">
+        <div className="relative px-7 pb-4 pt-6">
+          <Eyebrow>
+            {chapter.subject} · Lesson {level.number} of {levelsIn(chapter.number).length}
+          </Eyebrow>
+          <h2 className="title-inscription mt-1.5 pr-20 text-[34px] leading-tight">{level.title}</h2>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-[13px] font-bold">
+            <span className="pill bg-teal-400/15 px-2.5! py-0.5! font-mono text-teal-300">{level.concept}</span>
+            <span className="text-ink-300">
+              <Code text={level.learn} />
+            </span>
           </div>
-          <div className="float-y hidden shrink-0 sm:block">
+          <div className="float-y absolute right-6 top-5 hidden sm:block">
             <DomFace size={64} />
           </div>
         </div>
-        <div className="rule-ornament my-4" />
-        <div className="grid gap-3">
-          <div className="rounded-2xl border-2 border-gold-400/30 bg-gold-400/8 px-4 py-3">
-            <div className="hud-label text-[11px] text-gold-300">You will learn</div>
-            <p className="mt-0.5 text-[15px] text-ink-100">
-              <Code text={level.learn} />
-            </p>
-          </div>
-          <p className="text-[15px] leading-relaxed text-ink-200">
-            <Code text={level.lesson[0]} />
-          </p>
-          {SITE_STEPS[level.id] && (
-            <div className="flex items-center gap-3 rounded-2xl border-2 border-jade-400/30 bg-jade-400/8 px-4 py-3">
-              <IconSite size={22} className="shrink-0 text-jade-400" />
-              <div>
-                <div className="hud-label text-[11px] text-jade-400">This lesson builds on {SITE_NAME}</div>
-                <p className="text-[15px] text-ink-100">
-                  <b>+ {SITE_STEPS[level.id].label}</b> <span className="text-ink-300">— {SITE_STEPS[level.id].detail}</span>
-                </p>
-              </div>
+
+        <div className="px-7">
+          <div className="flex items-start gap-3">
+            <GuidePortrait size={46} />
+            <div className="speech relative min-w-0 flex-1 rounded-2xl rounded-tl-md border-2 border-ink-600 bg-ink-850 px-4 py-3 text-[15px] leading-relaxed text-ink-100">
+              <div className="hud-label mb-0.5 text-[10.5px] text-gold-400">The Old Ant</div>
+              <Code text={level.lesson[0]} />
             </div>
-          )}
-          <div className="rounded-2xl border-2 border-teal-400/30 bg-teal-400/8 px-4 py-3">
-            <div className="hud-label text-[11px] text-teal-300">Your task</div>
-            <p className="mt-0.5 text-[15px] text-ink-100">
-              <Code text={level.objective} />
-            </p>
           </div>
         </div>
-        <ol className="mt-4 grid gap-1.5 text-[13.5px] text-ink-300 sm:grid-cols-3">
-          {[
-            ["Read", "The Learn tab explains the idea with an example."],
-            ["Edit", `Change the ${FILE_LABEL[level.edit]} — the world rebuilds from it.`],
-            ["Walk", "Reach the gold ledge to finish."],
-          ].map(([k, t], i) => (
-            <li key={k} className="panel-soft px-3 py-2.5 font-semibold">
-              <div className="mb-0.5 flex items-center gap-2 font-display text-[15px] font-semibold text-white">
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-gold-400 text-[12px] font-bold text-[#5a3600]">{i + 1}</span> {k}
-              </div>
-              {t}
-            </li>
-          ))}
-        </ol>
-        <div className="mt-5 flex flex-wrap items-center gap-3">
-          <button data-autofocus className="btn btn-primary btn-lg" onClick={start}>
-            Start the level <IconArrow size={15} />
+
+        <div className="mx-7 mt-4 rounded-2xl border-2 border-jade-400/40 bg-jade-500/10 px-4 py-3">
+          <div className="hud-label flex items-center gap-1.5 text-[11px] text-jade-400">
+            <span aria-hidden>⚑</span> Your mission
+          </div>
+          <p className="mt-0.5 font-display text-[17px] font-semibold leading-snug text-white">
+            <Code text={level.objective} />
+          </p>
+          {SITE_STEPS[level.id] && (
+            <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-ink-300">
+              <IconSite size={14} className="shrink-0 text-jade-400" /> Adds <b className="text-ink-100">{SITE_STEPS[level.id].label}</b> to {SITE_NAME}
+            </p>
+          )}
+        </div>
+
+        {firstTime && (
+          <ol className="mx-7 mt-3 grid gap-1.5 text-[13px] text-ink-300 sm:grid-cols-3">
+            {[
+              ["Code", `Change the ${FILE_LABEL[level.edit]} on the right. The mission card there has the steps.`],
+              ["Watch", "The world rebuilds from your code as you type."],
+              ["Walk", "A D to move, Space to jump. Reach the gold ledge."],
+            ].map(([k, t], i) => (
+              <li key={k} className="panel-soft px-3 py-2.5 font-semibold">
+                <div className="mb-0.5 flex items-center gap-2 font-display text-[15px] font-semibold text-white">
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-gold-400 text-[12px] font-bold text-[#5a3600]">{i + 1}</span> {k}
+                </div>
+                {t}
+              </li>
+            ))}
+          </ol>
+        )}
+
+        <div className="mt-5 flex flex-wrap items-center gap-3 border-t-2 border-ink-800 bg-ink-900/60 px-7 py-4">
+          <button
+            data-autofocus
+            className="btn btn-primary btn-lg"
+            onClick={start}
+          >
+            Let&apos;s go! <IconArrow size={15} />
           </button>
           <button
-            className="btn btn-ghost btn-sm"
+            className="text-[14px] font-bold text-ink-300 underline decoration-ink-600 underline-offset-4 hover:text-white"
             onClick={() => {
               start();
               setTab("learn");
             }}
           >
-            Read the full lesson first
+            Read the whole lesson first
           </button>
         </div>
       </div>
