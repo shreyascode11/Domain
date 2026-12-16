@@ -15,11 +15,11 @@ import { SUBJECT_COLOR as SUBJECT_RAIL } from "@/lib/theme";
 function SectionHead({ eyebrow, title, children }: { eyebrow: string; title: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
+      <div className="min-w-0">
         <span className="section-eyebrow">{eyebrow}</span>
         <h2 className="text-stroke-title mt-3 text-[clamp(2rem,4vw,2.9rem)] leading-[1.02] text-ink-100">{title}</h2>
       </div>
-      {children}
+      {children && <div className="pb-1.5 sm:text-right">{children}</div>}
     </div>
   );
 }
@@ -64,7 +64,7 @@ export function TitleScreen() {
 
       <div className="mx-auto w-full max-w-295 px-4 sm:px-8">
         {/* ——— Hero ——— */}
-        <div className="grid items-center gap-12 pb-10 pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:pb-16 lg:pt-16">
+        <div className="grid items-center gap-12 pb-4 pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.02fr)] lg:pt-16">
           <div className="min-w-0">
             <span className="section-eyebrow">
               <IconStar size={13} className="text-gold-300" /> A platformer made of real web pages
@@ -208,7 +208,7 @@ export function TitleScreen() {
                     </span>
                   </div>
                   <div className="relative mt-4 text-[12px] font-extrabold uppercase tracking-wider text-ink-500">World {c.number}</div>
-                  <h3 className="relative font-display text-[19px] font-bold leading-snug text-ink-100">{c.title}</h3>
+                  <h3 className="relative font-display text-[19px] font-bold leading-snug text-ink-100 xl:min-h-[2.75em]">{c.title}</h3>
                   <p className="mt-2 flex-1 text-[14px] font-semibold leading-snug text-ink-400">{c.outcome}</p>
                   <div className="mt-4 flex flex-wrap gap-1.5">
                     {lessons.slice(0, 4).map((l) => (
@@ -234,6 +234,7 @@ export function TitleScreen() {
 
         {/* ——— The website you build ——— */}
         <section id="build" className="framed scroll-mt-24">
+          <SectionHead eyebrow="Your website" title={<>One site, <span className="text-jade-400">built by you.</span></>} />
           <div className="rounded-[28px] border-2 border-ink-700 bg-ink-850/70 p-5 shadow-[0_6px_0_#0b0a1f] sm:p-8">
             <SiteShowcase hydrated={hydrated} />
           </div>
@@ -242,13 +243,13 @@ export function TitleScreen() {
         {/* ——— The map ——— */}
         <section id="map" className="framed scroll-mt-24">
           <SectionHead eyebrow="World map" title={<>Every level, <span className="text-grape-300">one map.</span></>}>
-            <div className="text-[14px] font-bold text-ink-400">{hydrated ? `${completed} of ${LEVELS.length} complete` : "Scroll, drag, or use the arrows"}</div>
+            <div className="text-[14px] font-bold text-ink-400">{hydrated ? `${completed} of ${LEVELS.length} complete` : "Drag sideways, or use the arrows"}</div>
           </SectionHead>
-          <WorldMap currentIndex={hydrated ? next : undefined} />
+          <WorldMap currentIndex={hydrated ? next : undefined} wheelPans={false} />
         </section>
 
         {/* ——— Close ——— */}
-        <section className="cta-band my-16 grid gap-8 px-6 py-10 sm:px-10 md:grid-cols-[1.3fr_1fr] md:items-center">
+        <section className="cta-band mb-14 mt-18 grid gap-8 px-6 py-10 sm:px-10 md:grid-cols-[1.3fr_1fr] md:items-center">
           <div className="flex items-start gap-4">
             <div className="float-y">
               <GuidePortrait size={64} />

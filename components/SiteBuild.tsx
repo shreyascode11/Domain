@@ -178,8 +178,7 @@ export function SiteShowcase({ hydrated }: { hydrated: boolean }) {
   return (
     <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.5fr]">
       <div className="min-w-0 text-left">
-        <div className="hud-label text-[12px] tracking-[0.3em] text-teal-300">Build a real website as you play</div>
-        <h2 className="mt-2 font-display text-3xl font-bold text-gold-200">{SITE_NAME}</h2>
+        <h3 className="font-display text-3xl font-bold text-gold-200">{SITE_NAME}</h3>
         <p className="mt-3 text-[15px] leading-relaxed text-ink-200">
           Every lesson you finish adds a piece to a real website. It starts as a blank page. HTML gives it content, CSS gives it style, flexbox arranges it, and JavaScript brings it to life.
         </p>
