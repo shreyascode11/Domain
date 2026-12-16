@@ -2,16 +2,24 @@ import { Fragment, type ReactNode } from "react";
 
 /**
  * Renders lesson text: `code`, **bold** and *italic*. Code spans are parsed
- * first, so asterisks inside code are left alone.
+ * first, so asterisks inside code are left alone. With `onCode`, each code
+ * span becomes a button that hands its text back.
  */
-export function Code({ text }: { text: string }) {
+export function Code({ text, onCode, codeTitle }: { text: string; onCode?: (code: string) => void; codeTitle?: (code: string) => string }) {
   const out: ReactNode[] = [];
   text.split(/(`[^`]+`)/g).forEach((part, i) => {
     if (part.startsWith("`") && part.endsWith("`") && part.length > 1) {
+      const code = part.slice(1, -1);
       out.push(
-        <code key={i} className="code-chip">
-          {part.slice(1, -1)}
-        </code>
+        onCode ? (
+          <button key={i} type="button" onClick={() => onCode(code)} title={codeTitle?.(code)} className="code-chip code-chip-action">
+            {code}
+          </button>
+        ) : (
+          <code key={i} className="code-chip">
+            {code}
+          </code>
+        )
       );
       return;
     }

@@ -16,6 +16,7 @@ import { validateHtml } from "@/lib/htmlParse";
 import { checkJs } from "@/lib/jsRun";
 import { LEVELS, type FileKind } from "@/lib/levels";
 import { LessonPanel } from "./LessonPanel";
+import { MissionCard } from "./MissionCard";
 import { Code } from "./Code";
 import { IconBook, IconLock, IconPencil, IconPlay, IconReset, IconTerminal } from "./Icons";
 
@@ -263,6 +264,7 @@ function FileEditor({ file }: { file: FileKind }) {
           Read this to understand the level — it&apos;s part of the page. You change the <span className="text-gold-300">{level.edit.toUpperCase()}</span> in this level.
         </div>
       )}
+      {editable && <MissionCard getView={() => ref.current?.view} />}
       <div className="min-h-0 flex-1">
         <CodeMirror
           ref={ref}
