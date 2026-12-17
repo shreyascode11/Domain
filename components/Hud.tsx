@@ -255,8 +255,8 @@ export function Hud({ typing }: { typing: boolean }) {
 
   return (
     <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="panel-soft pointer-events-auto max-w-96 px-4 py-3">
+      <div className="flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+        <div className="panel-soft pointer-events-auto min-w-0 sm:max-w-96 px-3 py-2.5 sm:px-4 sm:py-3">
           <div className="flex items-center gap-2 text-[12px] font-extrabold">
             <span className="rounded-full px-2 py-0.5 text-ink-950" style={{ background: SUBJECT_COLOR[chapter.subject] }}>
               {chapter.subject}
@@ -271,29 +271,29 @@ export function Hud({ typing }: { typing: boolean }) {
               </span>
             )}
           </div>
-          <div className="mt-1 font-display text-[19px] font-bold leading-tight text-white">{level.title}</div>
-          <div className="mt-1 text-[13.5px] font-semibold leading-snug text-ink-200">
+          <div className="mt-1 font-display text-[17px] font-bold leading-tight text-white sm:text-[19px]">{level.title}</div>
+          <div className="mt-1 line-clamp-3 text-[12.5px] font-semibold leading-snug text-ink-200 sm:line-clamp-none sm:text-[13.5px]">
             <Code text={level.objective} />
           </div>
         </div>
 
         {playing && (
-          <div className="pointer-events-auto flex flex-wrap justify-end gap-2">
+          <div className="pointer-events-auto flex shrink-0 flex-wrap justify-end gap-1.5 sm:gap-2">
             {!flatten && (
-              <button onClick={clicked(toggleView)} className="btn btn-ghost btn-sm" title="Switch camera (V)">
+              <button onClick={clicked(toggleView)} className="btn btn-ghost btn-sm" title="Switch camera (V)" aria-label={view === "3d" ? "3D view" : "Side view"}>
                 {view === "3d" ? <IconCube size={14} /> : <IconSide size={14} />}
-                {view === "3d" ? "3D view" : "Side view"} <span className="keycap">V</span>
+                <span className="hidden sm:inline">{view === "3d" ? "3D view" : "Side view"}</span> <span className="hidden sm:contents"><span className="keycap">V</span></span>
               </button>
             )}
-            <button onClick={clicked(toggleFlatten)} aria-pressed={flatten} className="btn btn-ghost btn-sm" title="See the ordinary web page this world is built from">
+            <button onClick={clicked(toggleFlatten)} aria-pressed={flatten} className="btn btn-ghost btn-sm" title="See the ordinary web page this world is built from (F)" aria-label={flatten ? "Back to 3D" : "Web page"}>
               <IconLayers size={14} />
-              {flatten ? "Back to 3D" : "Web page"} <span className="keycap">F</span>
+              <span className="hidden sm:inline">{flatten ? "Back to 3D" : "Web page"}</span> <span className="hidden sm:contents"><span className="keycap">F</span></span>
             </button>
-            <button onClick={clicked(respawn)} className="btn btn-ghost btn-sm" title="Put Dom back at the start">
-              <IconRespawn size={14} /> <span className="keycap">R</span>
+            <button onClick={clicked(respawn)} className="btn btn-ghost btn-sm" title="Put Dom back at the start (R)" aria-label="Respawn">
+              <IconRespawn size={14} /> <span className="hidden sm:contents"><span className="keycap">R</span></span>
             </button>
-            <button onClick={clicked(resetLevel)} className="btn btn-ghost btn-sm" title={`Put the ${FILE_LABEL[level.edit]} back to how the level started`}>
-              <IconReset size={14} /> Reset code
+            <button onClick={clicked(resetLevel)} className="btn btn-ghost btn-sm" title={`Put the ${FILE_LABEL[level.edit]} back to how the level started`} aria-label="Reset code">
+              <IconReset size={14} /> <span className="hidden sm:inline">Reset code</span>
             </button>
           </div>
         )}

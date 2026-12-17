@@ -239,7 +239,7 @@ function FileEditor({ file }: { file: FileKind }) {
       <div className="flex shrink-0 items-center gap-3 border-b-2 border-ink-800 bg-ink-850 px-4 py-2">
         <span className="font-mono text-[13px] text-ink-200">{FILE_NAME[file]}</span>
         {editable ? (
-          <span className="pill bg-teal-400/15 px-2! py-0.5! text-[11.5px] text-teal-300">
+          <span className="pill whitespace-nowrap bg-teal-400/15 px-2! py-0.5! text-[11.5px] text-teal-300">
             <IconPencil size={12} /> You edit this one
           </span>
         ) : (

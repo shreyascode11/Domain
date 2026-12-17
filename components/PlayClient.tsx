@@ -22,6 +22,29 @@ import { sound } from "@/lib/audio";
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
+/**
+ * The whole course along the header's bottom edge: one segment per world,
+ * sized by its lesson count and filled in its colour as you clear lessons.
+ */
+function CourseStrip() {
+  const progress = useProgressStore((s) => s.levels);
+  const current = useLevelStore((s) => LEVELS[s.levelIndex].chapter);
+  return (
+    <div className="absolute inset-x-0 bottom-0 flex h-[3px] gap-[3px] bg-ink-950" aria-hidden>
+      {CHAPTERS.map((c) => {
+        const lessons = levelsIn(c.number);
+        const done = lessons.filter((l) => progress[l.id]?.completed).length;
+        const color = SUBJECT_COLOR[c.subject];
+        return (
+          <div key={c.number} className="relative h-full overflow-hidden" style={{ flex: lessons.length, background: c.number === current ? `${color}40` : "#211f4e" }}>
+            <div className="h-full transition-[width] duration-700" style={{ width: `${(done / lessons.length) * 100}%`, background: color, boxShadow: `0 0 8px ${color}` }} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Your builder rank, XP toward the next one, and the daily streak. */
 function RankChip() {
   const xp = useProgressStore((s) => s.xp);
@@ -219,7 +242,8 @@ export function PlayClient() {
 
   return (
     <div className="bg-night-map flex h-screen w-full flex-col text-ink-100">
-      <header className="relative flex h-16 shrink-0 items-center justify-between gap-4 border-b-2 border-ink-800 bg-ink-900/90 px-4">
+      <header className="relative flex h-16 shrink-0 items-center justify-between gap-2 bg-ink-900/90 px-3 sm:gap-4 sm:px-4">
+        <CourseStrip />
         <div className="flex min-w-0 items-center gap-3">
           <Link href="/" className="wiggle-hover flex shrink-0 items-center gap-2" title="Title screen">
             <DomFace size={32} />
@@ -230,15 +254,18 @@ export function PlayClient() {
               Admin
             </Link>
           )}
-          <span
-            className="pill hidden min-w-0 border-2 md:inline-flex"
-            style={{ color: SUBJECT_COLOR[chapter.subject], borderColor: `${SUBJECT_COLOR[chapter.subject]}55`, background: `${SUBJECT_COLOR[chapter.subject]}1a` }}
-          >
-            <span className="shrink-0">World {chapter.number}</span>
-            <span className="truncate font-semibold text-ink-200">{chapter.title}</span>
+          {/* The wrapper hides it: .pill sets its own display, which a utility on it can't override. */}
+          <span className="hidden min-w-0 md:flex">
+            <span
+              className="pill min-w-0 border-2"
+              style={{ color: SUBJECT_COLOR[chapter.subject], borderColor: `${SUBJECT_COLOR[chapter.subject]}55`, background: `${SUBJECT_COLOR[chapter.subject]}1a` }}
+            >
+              <span className="shrink-0">World {chapter.number}</span>
+              <span className="truncate font-semibold text-ink-200">{chapter.title}</span>
+            </span>
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <div className="hidden items-center gap-1 rounded-xl border-2 border-ink-700 bg-ink-850 px-2 py-1 2xl:flex" aria-label={`${completed} of ${LEVELS.length} lessons complete`}>
             {CHAPTERS.map((c) => {
               const inChapter = levelsIn(c.number);
@@ -288,9 +315,10 @@ export function PlayClient() {
               if (e.detail > 0) e.currentTarget.blur();
             }}
             className="btn btn-ghost btn-sm"
-            title="See the website you're building"
+            title="See the website you're building (B)"
+            aria-label="My site"
           >
-            <IconSite size={15} /> My site <span className="keycap">B</span>
+            <IconSite size={15} /> <span className="hidden md:inline">My site</span> <span className="hidden xl:contents"><span className="keycap">B</span></span>
           </button>
           <button
             onClick={(e) => {
@@ -299,8 +327,10 @@ export function PlayClient() {
               if (e.detail > 0) e.currentTarget.blur();
             }}
             className="btn btn-ghost btn-sm"
+            title="World map (M)"
+            aria-label="Map"
           >
-            <IconMap size={15} /> Map <span className="keycap">M</span>
+            <IconMap size={15} /> <span className="hidden md:inline">Map</span> <span className="hidden xl:contents"><span className="keycap">M</span></span>
           </button>
         </div>
       </header>
