@@ -81,6 +81,28 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+}
+
+/* Headings break into even lines; paragraphs avoid a lonely last word. */
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+/* Counters (XP, falls, gems, n/20) keep their width as the digits change. */
+.hud-label,
+.meter + span,
+.keycap {
+  font-variant-numeric: tabular-nums;
 }
 
 ::selection {
@@ -233,10 +255,18 @@ body {
   outline: 3px solid #8be9ff;
   outline-offset: 3px;
 }
-.btn:disabled {
-  filter: grayscale(0.6) brightness(0.8);
+/* Disabled: the neutral panel colours, whatever the button's own colour,
+   so it reads as "not yet" rather than a faded version of itself. */
+.btn:disabled,
+.btn:disabled:hover {
+  --face: #23214f;
+  --lip: #121130;
+  --edge: #34316e;
+  --ink: #6e6ab0;
+  filter: none;
   cursor: not-allowed;
   transform: none;
+  box-shadow: 0 4px 0 var(--lip);
 }
 /* The primary action: go-green. */
 .btn-primary {

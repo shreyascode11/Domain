@@ -5,11 +5,13 @@ import "./globals.css";
 // Title: chunky game-title lettering for the logo and big moments.
 const title = Lilita_One({ variable: "--font-title-face", subsets: ["latin"], weight: "400" });
 // Display: rounded and friendly, for headings and buttons.
-const display = Fredoka({ variable: "--font-display-face", subsets: ["latin"], weight: ["500", "600", "700"] });
+// Fredoka, Nunito and JetBrains Mono are variable fonts: one file each
+// carries every weight, instead of a file per weight.
+const display = Fredoka({ variable: "--font-display-face", subsets: ["latin"] });
 // Body and HUD labels.
-const body = Nunito({ variable: "--font-body-face", subsets: ["latin"], weight: ["400", "600", "700", "800", "900"] });
+const body = Nunito({ variable: "--font-body-face", subsets: ["latin"] });
 // Code.
-const mono = JetBrains_Mono({ variable: "--font-mono-face", subsets: ["latin"], weight: ["400", "500", "700"] });
+const mono = JetBrains_Mono({ variable: "--font-mono-face", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "DOMAIN — learn to code by playing a real web page",
