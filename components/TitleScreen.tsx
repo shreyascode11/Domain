@@ -32,13 +32,38 @@ export function TitleScreen() {
     Promise.resolve(useProgressStore.persist.rehydrate()).then(() => setHydrated(true));
   }, []);
 
+  // The section in view, lit up in the nav; and whether the page has scrolled at all.
+  const [section, setSection] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const ids = ["how", "course", "build", "map"];
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+      // The last section whose top has passed a line a third of the way down.
+      const line = window.innerHeight / 3;
+      let current: string | null = null;
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) current = id;
+      }
+      setSection(current);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const completed = LEVELS.filter((l) => progress[l.id]?.completed).length;
   const started = hydrated && completed > 0;
   const next = firstIncompleteIndex(progress);
 
   return (
     <div className="blueprint relative min-h-screen overflow-x-clip text-ink-100">
-      <header className="sticky top-0 z-30 border-b-2 border-ink-800/80 bg-ink-900/80 backdrop-blur-md">
+      <header
+        className={`sticky top-0 z-30 border-b-2 backdrop-blur-md transition-[background-color,box-shadow,border-color] duration-200 ${
+          scrolled ? "border-ink-700/80 bg-ink-900/90 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)]" : "border-transparent bg-ink-900/40"
+        }`}
+      >
         <div className="mx-auto flex w-full max-w-295 items-center justify-between gap-4 px-4 py-3 sm:px-8">
           <Link href="/" className="wiggle-hover flex items-center gap-2.5">
             <DomFace size={38} />
@@ -51,8 +76,16 @@ export function TitleScreen() {
               ["#build", "Your website"],
               ["#map", "Map"],
             ].map(([href, label]) => (
-              <a key={href} href={href} className="hidden rounded-xl px-3 py-2 font-display text-[15px] font-semibold text-ink-300 transition-colors hover:bg-ink-800 hover:text-ink-100 md:inline">
+              <a
+                key={href}
+                href={href}
+                aria-current={section === href.slice(1) ? "location" : undefined}
+                className={`relative hidden rounded-xl px-3 py-2 font-display text-[15px] font-semibold transition-colors md:inline ${
+                  section === href.slice(1) ? "bg-ink-800 text-white" : "text-ink-300 hover:bg-ink-800 hover:text-ink-100"
+                }`}
+              >
                 {label}
+                {section === href.slice(1) && <span className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-gold-400" aria-hidden />}
               </a>
             ))}
             <Link href="/play" className="btn btn-primary btn-sm ml-1">
