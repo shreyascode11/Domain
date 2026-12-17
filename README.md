@@ -60,6 +60,7 @@ As you finish lessons you also build a real website, the **Anthill Bakery**. It 
 - **A website that grows with you**, shown after every lesson as a before-and-after reveal.
 - **It feels like a game:** four themed worlds, chunky pressable buttons, dust and confetti, a "Level clear!" celebration, 1–3 stars per level, XP, eight builder ranks and a daily streak — and the world tells you the moment your code makes the goal reachable.
 - **In-world DevTools:** click any block to inspect its element, box, CSS rules and event listeners, or press **F** to see the flat page.
+- **Plays on any screen:** the header and in-game controls reshape themselves from a wide desktop down to a phone, with touch buttons on touch screens.
 
 ## Screenshots
 
@@ -203,11 +204,13 @@ The interface is a **cozy arcade at night**: a deep violet-navy frame around a v
 | 🟣 Purple | The map and rare things | The world map, admin mode |
 | 🔴 Red | Errors | Code errors, falls |
 
-- **Buttons press down.** Every button sits on a darker lip and sinks into it when clicked, with springy easing.
+- **Buttons press down.** Every button sits on a darker lip and sinks into it when clicked, with springy easing. Disabled buttons switch to the neutral panel colours, so they read as "not yet".
 - **Each subject is a world with its own colour:** HTML green, CSS sky, Flexbox orange, JavaScript purple, used on the landing page, in the header and on the lesson card.
 - **Each world has its own magic hour** (`lib/biomes.ts`): a turquoise morning for HTML, a candy sunset for CSS, amber twilight for Flexbox and a crystal night for JavaScript, each with a coloured sea of cloud and bits of its language (`</>`, `{ }`, `flex`, `=>`) drifting through the sky.
 - **The world map is a night-sky star chart:** each chapter a region edged in its colour, gold routes for cleared paths, stars over finished levels.
-- **Type:** Lilita One for game titles, Fredoka for headings and buttons, Nunito for reading, JetBrains Mono for code.
+- **Headers that know where you are.** In the game, a thin strip along the header's bottom edge shows the whole course, one segment per world, filling in its colour as you clear lessons. On the landing page, the nav lights up the section you're reading, and the header turns solid once you scroll.
+- **Responsive by design.** The game header trims itself by width: shortcut keycaps on wide screens, button labels from tablet width up, icons only on a phone. The in-world buttons collapse to a single row of icons on small screens.
+- **Type:** Lilita One for game titles, Fredoka for headings and buttons, Nunito for reading, JetBrains Mono for code. Fredoka, Nunito and JetBrains Mono load as variable fonts, one file each for every weight. Headings balance their line breaks, paragraphs avoid a lone last word, and counters use steady-width digits.
 - **Motion is short and purposeful**, and turned off for anyone who prefers reduced motion.
 
 Theme tokens and shared components live in `app/globals.css`; subject colours in `lib/theme.ts`.
@@ -240,7 +243,7 @@ The JavaScript tab runs the learner's own code by design, in the same origin as 
 | **HTML & CSS checks** | Custom parsers (`htmlParse.ts`, `cssParse.ts`) | Beginner-friendly validation and the lesson rubrics |
 | **State** | [Zustand](https://zustand.docs.pmnd.rs) 5 (`persist` middleware) | Game state and saved progress in `localStorage` |
 | **Styling** | [Tailwind CSS](https://tailwindcss.com) 4 | Interface styling, theme tokens, the landing page |
-| **Fonts** | `next/font` with Google Fonts | Lilita One, Fredoka, Nunito, JetBrains Mono |
+| **Fonts** | `next/font` with Google Fonts | Lilita One, plus variable Fredoka, Nunito and JetBrains Mono |
 | **Audio** | Web Audio API | Procedural sound effects, with no audio files |
 | **Textures** | Canvas 2D | Procedurally drawn surface textures, with no image files |
 | **Quality** | ESLint 9 (`eslint-config-next`) | Linting |
