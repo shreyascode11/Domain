@@ -301,26 +301,6 @@ export function WorldMap({ currentIndex, onPick, wheelPans = true }: Props) {
               </linearGradient>
             </defs>
 
-            <rect
-              x="8"
-              y="8"
-              width={W - 16}
-              height={H - 16}
-              fill="none"
-              stroke="#3d3a7a"
-              strokeWidth="3"
-            />
-            <rect
-              x="18"
-              y="18"
-              width={W - 36}
-              height={H - 36}
-              fill="none"
-              stroke="#5a56a8"
-              strokeOpacity="0.6"
-              strokeWidth="1"
-              strokeDasharray="6 5"
-            />
 
             {CHAPTERS.map((c, i) => {
               const r = REGION[c.biome];
