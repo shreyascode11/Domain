@@ -13,7 +13,9 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
     } catch {
       // Storage blocked: a reload is still the best we can do.
     }
-    window.location.href = "/";
+    // A full reload on purpose (not router.push): it also clears the game's
+    // in-memory state, which is what may have crashed.
+    window.location.assign(window.location.origin);
   };
 
   return (
